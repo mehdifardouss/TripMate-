@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guide du code TripMate</title>
+<style>
+:root{
+  --bg:#f6f2ea; --panel:#fffdf9; --soft:#efe9dd; --ink:#1c2a2e; --muted:#5d6b6e; --line:#e2dacb;
+  --teal:#0f6e6b; --teal2:#0b5754; --mint:#d9efe9; --deep:#10343a; --accent:#d9622b; --accentsoft:#fbe6d9;
+  --ok:#1d7a46; --oksoft:#e0f2e6; --bad:#b3261e; --badsoft:#fbe3e0; --code:#14262b; --codeink:#e6efee;
+  --shadow:0 1px 2px rgba(16,52,58,.06),0 8px 24px rgba(16,52,58,.06);
+}
+[data-theme=dark]{
+  --bg:#0e1a1d; --panel:#152428; --soft:#1c2e33; --ink:#e8efee; --muted:#9fb0b2; --line:#28404a;
+  --teal:#5cc9bb; --teal2:#8adccf; --mint:#1b3d3d; --deep:#0a1416; --accent:#f08a55; --accentsoft:#3d2a20;
+  --ok:#7fd6a2; --oksoft:#173527; --bad:#ff9d94; --badsoft:#3f2220; --code:#0a1416; --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(1.8rem,3.5vw,2.6rem)}
+h2{font-size:1.15rem}
+h3{font-size:1.05rem}
+p{margin:0 0 1em}
+code,pre,kbd{font-family:Consolas,"Cascadia Code",Menlo,monospace;font-size:.92em}
+:not(pre)>code{background:var(--soft);padding:.1em .4em;border-radius:5px;overflow-wrap:anywhere}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 .4em;background:var(--panel)}
+
+/* Layout */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--deep);color:#fff;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.2rem;color:#fff;text-decoration:none;white-space:nowrap}
+.logo span{color:#7ddecf}
+.logo small{font-weight:500;color:#b9cfcd;margin-left:6px;font-size:.85rem}
+.search{position:relative;flex:1;min-width:200px;max-width:460px}
+.search input#q{width:100%;border:1px solid #2f5a60;background:#1a444b;color:#fff;border-radius:10px;padding:8px 12px}
+.search input::placeholder{color:#a9c3c1}
+.results{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.25);max-height:60vh;overflow:auto;display:none}
+.results.open{display:block}
+.results a{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;text-decoration:none;color:var(--ink)}
+.results a:hover,.results a.sel{background:var(--mint)}
+.results small,.results p{color:var(--muted)}
+.results p{margin:0;padding:12px 14px}
+.iconbtn{border:1px solid #2f5a60;background:none;color:#fff;border-radius:10px;padding:6px 11px}
+#menuBtn{display:none}
+#themeBtn{margin-left:auto}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr)}
+aside{position:sticky;top:var(--top,60px);height:calc(100vh - var(--top,60px));overflow:auto;border-right:1px solid var(--line);padding:18px 14px 40px;background:var(--panel)}
+.progress{padding:4px 8px 14px;font-size:.88rem;color:var(--muted)}
+.bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#e08a3c);transition:width .4s}
+aside details{margin-bottom:4px}
+aside summary{cursor:pointer;font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px}
+aside a{display:flex;gap:8px;align-items:baseline;padding:5px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:.93rem}
+aside a.fn{font-family:Consolas,monospace;font-size:.86rem}
+aside a:hover{background:var(--soft)}
+aside a.active{background:var(--mint);color:var(--teal2);font-weight:700}
+aside a .dot{flex:none;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--muted);opacity:.6}
+aside a.done .dot{background:var(--ok);border-color:var(--ok);opacity:1}
+main{padding:32px clamp(16px,4vw,56px) 80px;max-width:1040px;width:100%;margin:0 auto}
+.fade{animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Components */
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:40px;color:#fff;background:linear-gradient(135deg,#10343a,#0f6e6b 70%,#c8693a 130%);margin-bottom:28px}
+.hero p{max-width:60ch;color:#dcefeb;font-size:1.08rem}
+.hero svg{position:absolute;right:0;bottom:0;width:55%;opacity:.18;pointer-events:none}
+.hero>*:not(svg){position:relative}
+.eyebrow{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:8px}
+.hero .eyebrow{color:#ffc59e}
+.lead{font-size:1.15rem;color:var(--muted);max-width:70ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card>:last-child{margin-bottom:0}
+.card ul.params{margin:0 0 10px;padding-left:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:28px}
+.tile{display:block;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
+.tile:hover{transform:translateY(-2px);border-color:var(--teal)}
+.tile b{display:block;margin-bottom:4px}
+.btn{display:inline-block;border:0;border-radius:10px;background:var(--teal);color:#fff;padding:8px 16px;font-weight:600;text-decoration:none}
+[data-theme=dark] .btn{color:#0a1416}
+.btn:hover{background:var(--teal2)}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.warn{background:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+.hero .btn{background:#fff;color:#10343a}
+.note{border-left:4px solid var(--teal);background:var(--mint);border-radius:0 10px 10px 0;padding:10px 16px;margin:0 0 14px}
+.note b.t{margin-right:6px}
+.note.pitfall{border-color:var(--accent);background:var(--accentsoft)}
+.tag{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--muted);margin:0 6px 6px 0}
+.tags a.tag{text-decoration:none;color:var(--teal);background:var(--mint)}
+.sig{font-family:Consolas,monospace;font-size:clamp(1.3rem,3vw,1.9rem);overflow-wrap:anywhere}
+
+/* Code */
+.codebox{position:relative;margin:0 0 16px}
+pre{margin:0;background:var(--code);color:var(--codeink);padding:18px;border-radius:12px;overflow:auto;line-height:1.55;white-space:pre}
+pre.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+.copy{position:absolute;top:8px;right:8px;border:1px solid #35525a;background:#1d353b;color:#cfe;border-radius:7px;font-size:.78rem;padding:2px 9px;opacity:.75}
+.copy:hover{opacity:1}
+.k{color:#ff9e7a}.s{color:#a5d98a}.c{color:#7f9a9e;font-style:italic}.v{color:#7cc7f2}.n{color:#f2c46d}.f{color:#d7b4ff}
+.out{border:1px dashed var(--line);border-top:0;border-radius:0 0 12px 12px;padding:10px 16px;background:var(--soft);font-family:Consolas,monospace;white-space:pre-wrap;margin:-16px 0 16px;overflow-wrap:anywhere}
+.out::before{content:"Résultat";display:block;font:700 .72rem "Segoe UI",sans-serif;text-transform:uppercase;color:var(--muted);letter-spacing:.06em}
+.hasout pre{border-radius:12px 12px 0 0}
+.lines{background:var(--code);border-radius:12px;padding:10px;overflow:auto}
+.lines div{color:var(--codeink);font-family:Consolas,monospace;white-space:pre;padding:3px 10px;border-radius:6px;font-size:.92rem}
+.lines div.on{background:#2c5560}
+
+/* Demo */
+.demo{border:2px solid var(--mint)}
+.demo h2::before{content:"▶ ";color:var(--accent);font-size:.8em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.row label{display:flex;flex-direction:column;font-size:.85rem;font-weight:600;color:var(--muted);gap:3px;flex:1;min-width:130px}
+.row label.check{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-weight:500;flex:none}
+input[type=text],input[type=number],input[type=password],input[type=date],select{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:7px 10px;color:var(--ink);font-weight:400;width:100%}
+input[type=range]{accent-color:var(--teal)}
+.live{background:var(--soft);border-radius:12px;padding:14px 16px;overflow-wrap:anywhere}
+.live pre{margin:0}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.tbl{overflow:auto;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-size:.82rem}
+tr.hl td{background:var(--mint)}
+tr.dim td{opacity:.35}
+.seats{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.seats i{width:22px;height:22px;border-radius:6px;background:var(--line)}
+.seats i.a{background:var(--teal)}.seats i.b{background:var(--accent)}.seats i.x{background:var(--bad)}
+.mock{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.mock>div{padding:10px 14px}
+.mock .h{background:var(--deep);color:#fff}.mock .ft{background:var(--soft);color:var(--muted)}
+.mock .flash{background:var(--oksoft);color:var(--ok);margin:10px 14px 0;border-radius:8px;padding:6px 12px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 14px}
+.seg button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+[data-theme=dark] .seg button.on{color:#0a1416}
+
+/* Quiz */
+.quiz button.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+.quiz button.opt:hover{border-color:var(--teal)}
+.quiz button.good{border-color:var(--ok);background:var(--oksoft)}
+.quiz button.wrong{border-color:var(--bad);background:var(--badsoft)}
+.pager{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:28px}
+.pager a{max-width:40%}
+.score{font-size:3rem;font-weight:800;color:var(--teal)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.chips a{font-family:Consolas,monospace;font-size:.88rem;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.chips a:hover{border-color:var(--teal)}
+.chips a.done{background:var(--oksoft);color:var(--ok)}
+.hidden{display:none!important}
+main:focus{outline:none}
+main details.more{margin-bottom:20px}
+main details.more>summary{cursor:pointer;font-weight:600;color:var(--teal);padding:6px 0}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s;columns:2 260px}
+.steps li{break-inside:avoid}
+.steps li{counter-increment:s;padding:6px 0 6px 40px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:26px;height:26px;border-radius:50%;background:var(--mint);color:var(--teal2);text-align:center;font-weight:700;font-size:.85rem;line-height:26px}
+.steps li.done::before{content:"✓";background:var(--ok);color:var(--panel)}
+.native td:first-child{width:40%}
+.native td:first-child b{font-family:Consolas,monospace}
+.native td:first-child div{color:var(--muted);font-size:.9rem}
+.native code{white-space:pre-wrap}
+.native tr.hit td{background:var(--accentsoft)}
+.native .res{color:var(--ok)}
+.use{font-size:.88rem}
+.use code{white-space:pre-wrap}
+pre{padding-right:70px}
+.live pre,.a pre,.b pre{padding-right:18px}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  #menuBtn{display:block}
+  aside{position:fixed;left:0;top:0;bottom:0;height:auto;width:290px;z-index:30;transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility .2s;box-shadow:0 0 40px rgba(0,0,0,.3)}
+  aside.open{transform:none;visibility:visible}
+  .top{position:static}
+  .search{order:2;flex-basis:100%;max-width:none}
+  .hero{padding:26px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="iconbtn" id="menuBtn" aria-label="Ouvrir le menu">☰</button>
+  <a class="logo" href="#accueil">Trip<span>Mate.</span><small>Guide du code</small></a>
+  <div class="search">
+    <input type="text" id="q" placeholder="Chercher un concept, une fonction…  ( / )" autocomplete="off" aria-label="Rechercher">
+    <div class="results" id="results"></div>
+  </div>
+  <button class="iconbtn" id="themeBtn" aria-label="Changer de thème">◐</button>
+</header>
+<div class="layout">
+  <aside id="side"></aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<script>
+"use strict";
+const R = String.raw;
+const CONCEPTS = [
+/* Tous les champs sauf id, cat, title, simple, explain et fns sont facultatifs. */
+
+/* ---------------- Bases ---------------- */
+{id:'architecture',cat:'Démarrer',title:'L’architecture du projet',
+simple:`Chaque dossier a un rôle : les pages reçoivent les demandes, les fonctions travaillent, la base stocke.`,
+explain:`Une page vérifie l’accès (<code>includes/helpers.php</code>), contrôle le formulaire (<code>includes/validation.php</code>), interroge la base via <code>database/</code>, puis affiche le HTML entre <code>header.php</code> et <code>footer.php</code>.`,
+code:R`auth/        connexion, inscription, déconnexion
+public/      pages visibles par tous
+pages/       pages réservées (member/ et admin/)
+includes/    fonctions partagées, haut et bas de page
+database/    connexion, CRUD, requêtes, SQL
+docs/        modèle de données et ce guide`,
+code2:R`// pages/member/index.php
+require_once __DIR__ . '/../../includes/helpers.php';
+requireLogin();                                  // connecté ?
+$user = currentUser();                           // qui est-ce ?
+$excursions = getMemberExcursions($user['id']);  // données
+require __DIR__ . '/../../includes/header.php';  // affichage`,
+pitfall:`Écrire du SQL au milieu du HTML rend le code difficile à corriger.`,
+fns:['requireLogin','getMemberExcursions','getDbConnection']},
+
+{id:'variables',cat:'Démarrer',title:'Variables, tableaux et conditions',
+simple:`Une variable garde une valeur, un tableau en garde plusieurs, <code>if</code> choisit quoi faire.`,
+explain:`<code>.</code> colle deux textes. <code>===</code> compare valeur et type, <code>==</code> la valeur seule. <code>&&</code> = et, <code>||</code> = ou, <code>!</code> = non. <code>(int) "12"</code> convertit en entier.`,
+code:R`$excursion = ['title' => 'Atlas', 'capacity' => 12]; // clé => valeur
+
+if ($excursion['capacity'] > 10) {
+    echo 'Grand groupe : ' . $excursion['title'];
+}`,out:'Grand groupe : Atlas',
+code2:R`$total = 0;
+foreach ([90, 180, 0] as $price) {
+    $total = $total + $price;
+}
+echo $total;`,out2:'270',
+pitfall:`Confondre <code>=</code> (affecter) et <code>==</code> (comparer).`,
+task:`Écris une boucle qui affiche seulement les excursions gratuites d’un tableau.`,
+fns:['formatPrice','difficultyLabel']},
+
+{id:'fonctions',cat:'Démarrer',title:'Écrire et appeler une fonction',
+simple:`Une fonction est un bloc de code nommé : elle reçoit des paramètres et renvoie un résultat.`,
+explain:`On la définit une fois et on l’appelle autant qu’on veut. <code>return</code> renvoie le résultat et quitte la fonction. Un paramètre peut avoir une valeur par défaut. Une variable <code>static</code> garde sa valeur entre deux appels, comme la connexion dans <code>getDbConnection()</code>.`,
+code:R`function formatPrice($price)
+{
+    if ($price == 0) {
+        return 'Gratuit'; // on s'arrête ici
+    }
+    return number_format($price, 2, ',', ' ') . ' MAD';
+}
+echo formatPrice(180);`,out:'180,00 MAD',
+code2:R`function hello($name, $greeting = 'Bonjour')
+{
+    return $greeting . ' ' . $name;
+}
+echo hello('Salma') . "\n";
+echo hello('Salma', 'Salut');`,out2:'Bonjour Salma\nSalut Salma',
+pitfall:`<code>formatPrice(90);</code> seul n’affiche rien : il faut <code>echo</code> ou une variable.`,
+task:`Écris <code>seatsLabel($left)</code> qui renvoie « Complet », « Dernière place » ou « N places ».`,
+fns:['formatPrice','getDbConnection'],
+quiz:['Qu’affiche ce code : function f() { return 1; return 2; } echo f();',['1','2','12'],0,'Le premier return quitte la fonction.']},
+
+{id:'includes',cat:'Démarrer',title:'Inclure des fichiers',
+simple:`<code>require</code> insère le contenu d’un autre fichier.`,
+explain:`<code>require_once</code> ne charge un fichier qu’une fois, pour ne pas redéfinir ses fonctions. <code>__DIR__</code> est le dossier courant, <code>..</code> remonte d’un cran. Le fichier inclus voit les variables de la page. Si le fichier manque, <code>require</code> arrête le script.`,
+code:R`// Dans pages/member/index.php
+require_once __DIR__ . '/../../database/crud.php'; // ../../ = racine
+
+$pageTitle = 'Mes excursions';
+require __DIR__ . '/../../includes/header.php';    // lit $pageTitle`,
+pitfall:`Réutiliser le même nom de variable dans <code>header.php</code> et dans la page. D’où <code>$loggedInUser</code> dans le header.`,
+fns:['currentUser','clearFormValues']},
+
+{id:'template',cat:'Démarrer',title:'Mélanger PHP et HTML',
+simple:`<code>&lt;?= ... ?&gt;</code> affiche une valeur dans le HTML, <code>foreach</code> répète un bloc.`,
+explain:`<code>&lt;?= $x ?&gt;</code> équivaut à <code>&lt;?php echo $x; ?&gt;</code>. Dans les vues, <code>if (...): ... endif;</code> et <code>foreach (...): ... endforeach;</code> remplacent les accolades. Le navigateur ne reçoit que le HTML produit.`,
+pitfall:`Oublier <code>endforeach;</code> ou les deux-points après <code>if (...)</code>.`,
+task:`Affiche un badge « Complet » sur les cartes dont toutes les places sont prises.`,
+demo:'loop',fns:['escapeHtml']},
+
+{id:'http',cat:'Démarrer',title:'GET, POST et formulaires',
+simple:`GET sert à lire, POST à envoyer ou modifier.`,
+explain:`GET met les données dans l’URL (<code>$_GET</code>), POST dans le corps de la requête (<code>$_POST</code>). La clé est l’attribut <code>name</code> du champ. <code>?? ''</code> fournit une valeur si la clé manque.`,
+code:R`if ($_SERVER['REQUEST_METHOD'] === 'POST') { // formulaire envoyé ?
+    $title = trim($_POST['title'] ?? '');    // <input name="title">
+}`,
+pitfall:`Mettre un <code>id</code> sans <code>name</code> : PHP ne reçoit rien.`,
+task:`Ajoute un filtre « prix maximum » en GET sur l’accueil.`,
+demo:'http',fns:['isValidId','getPublicExcursions'],
+quiz:['Quelle méthode choisir pour supprimer une excursion ?',['GET, avec l’id dans l’URL','POST, avec un formulaire'],1,'POST est réservé aux actions qui modifient des données.']},
+
+{id:'docker',cat:'Démarrer',title:'Docker et variables d’environnement',
+simple:`Docker lance PHP et PostgreSQL dans des conteneurs prêts à l’emploi.`,
+explain:`<code>Dockerfile</code> décrit l’image PHP. <code>docker-compose.yml</code> lance trois services : <code>web</code> (8080), <code>db</code> (5432) et <code>pgadmin</code> (8081). La configuration de <code>.env</code> se lit en PHP avec <code>getenv()</code>. <code>init.sql</code> ne s’exécute que sur un volume vide.`,
+code:R`web:
+  ports:
+    - "8080:80"   # port du PC : port du conteneur
+  env_file:
+    - .env        # configuration hors du code`,
+code2:R`copy .env.example .env
+docker compose up --build
+docker compose down
+docker compose down -v   # efface aussi les données`,
+pitfall:`Utiliser <code>localhost</code> comme hôte de la base. Dans Docker, c’est le nom du service : <code>db</code>.`,
+fns:['getDbConnection']},
+
+/* ---------------- Web ---------------- */
+{id:'sessions',cat:'Web et sécurité',title:'Les sessions',
+simple:`La session est la mémoire du serveur pour un visiteur, d’une page à l’autre.`,
+explain:`<code>session_start()</code> ouvre la session avant tout affichage, <code>$_SESSION</code> contient les données, <code>unset()</code> en retire une, <code>session_destroy()</code> supprime tout. Les données restent sur le serveur ; le navigateur ne garde qu’un identifiant dans un cookie.`,
+code:R`session_start();
+$_SESSION['user'] = ['id' => 2];
+
+// Sur une autre page
+echo $_SESSION['user']['id']; // 2
+
+// Déconnexion
+$_SESSION = [];
+session_destroy();`,
+pitfall:`Stocker un mot de passe ou trop de données en session.`,
+demo:'session',fns:['currentUser','loginUser'],
+quiz:['Que garde le navigateur pendant une session ?',['Tout le contenu de $_SESSION','Seulement un identifiant dans un cookie','Le mot de passe chiffré'],1,'Les données restent sur le serveur.']},
+
+{id:'flash',cat:'Web et sécurité',title:'Redirections et messages flash',
+simple:`Après une action, on redirige. Un message flash survit juste le temps d’être lu une fois.`,
+explain:`<code>redirect()</code> envoie l’en-tête <code>Location</code> puis <code>exit()</code>. Rediriger après un POST (Post/Redirect/Get) évite de renvoyer le formulaire en actualisant. <code>saveFormValues()</code> et <code>saveFormErrors()</code> appliquent la même idée aux formulaires traités dans un autre fichier.`,
+code:R`setFlash('success', 'Réservation confirmée.'); // déposé en session
+redirect('reservations.php');
+
+// Dans header.php de la page suivante
+$flashSuccess = getFlash('success');           // lu puis effacé`,
+pitfall:`Oublier <code>exit()</code> après <code>header()</code> : la suite du script s’exécute.`,
+demo:'flash',fns:['redirect','setFlash','getFlash','saveFormValues','formValue'],
+quiz:["Que se passe-t-il ici : header('Location: index.php'); delete('users', ['id' => 2]);",['La redirection annule la suppression','L’utilisateur 2 est supprimé','PHP s’arrête sur une erreur'],1,'Sans exit(), le script continue après header().']},
+
+{id:'validation',cat:'Web et sécurité',title:'Valider un formulaire',
+simple:`Avant d’enregistrer, on rassemble les erreurs du formulaire dans un tableau.`,
+explain:`Chaque <code>validate...Data()</code> renvoie <code>['champ' =&gt; 'message']</code>. Tableau vide : on enregistre. Sinon chaque erreur s’affiche sous son champ.`,
+code:R`$errors = validateDestinationData([
+    'name' => '', 'country' => 'Maroc', 'description' => 'Capitale'
+]);
+// ['name' => 'Le nom est obligatoire.']
+
+if (empty($errors)) {
+    create('destinations', $form);
+}`,
+pitfall:`Se fier au seul <code>required</code> HTML, facile à contourner. Le serveur doit toujours vérifier. Les contraintes SQL servent de dernier filet.`,
+task:`Refuse un titre d’excursion de moins de 5 caractères.`,
+fns:['validateEmail','validatePassword','validateExcursionData','isPositiveInteger']},
+
+{id:'auth',cat:'Web et sécurité',title:'Authentification et mots de passe',
+simple:`On enregistre une empreinte impossible à relire, le hash, jamais le mot de passe.`,
+explain:`<code>password_hash()</code> crée le hash à l’inscription, <code>password_verify()</code> le contrôle à la connexion. L’erreur reste volontairement vague. md5 et sha1 sont trop rapides pour des mots de passe.`,
+code:R`$user = getUserByEmail($data['email']);
+if (!$user || !password_verify($data['password'], $user['password_hash'])) {
+    // Même message dans les deux cas
+    setFlash('error', 'E-mail ou mot de passe incorrect.');
+    redirect('login.php');
+}`,
+pitfall:`Comparer <code>password_hash($saisie) == $hash</code> : le sel aléatoire change le hash à chaque appel.`,
+demo:'hash',fns:['registerUser','getUserByEmail','loginUser'],
+quiz:['Deux appels à password_hash() avec le même mot de passe donnent…',['le même hash','deux hash différents','une erreur au second appel'],1,'Chaque hash contient un sel aléatoire.']},
+
+{id:'access',cat:'Web et sécurité',title:'Contrôle d’accès et rôles',
+simple:`On vérifie qui est là avant d’afficher une page réservée.`,
+explain:`<code>requireLogin()</code> exige une connexion, <code>requireAdmin()</code> le rôle admin, <code>requireGuest()</code> un visiteur. On vérifie aussi la propriété avec <code>organizer_id</code> ou <code>user_id</code>.`,
+code:R`requireLogin();
+$user = currentUser();
+
+delete('excursions', [
+    'id' => $id,
+    'organizer_id' => $user['id'], // seulement si elle m'appartient
+]);`,
+pitfall:`Cacher le bouton sans protéger la page : l’URL peut être tapée à la main.`,
+fns:['requireLogin','requireAdmin','requireGuest']},
+
+{id:'xss',cat:'Web et sécurité',title:'Échapper le HTML (XSS)',
+simple:`Un texte saisi peut contenir du code : on le neutralise avant de l’afficher.`,
+explain:`<code>escapeHtml()</code> appelle <code>htmlspecialchars()</code>, qui remplace <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code> et les guillemets par des entités affichées comme du texte.`,
+code:R`<h1><?= escapeHtml($excursion['title']) ?></h1>`,
+pitfall:`Échapper à l’enregistrement en base. On échappe à l’affichage.`,
+demo:'xss',fns:['escapeHtml']},
+
+{id:'upload',cat:'Web et sécurité',title:'Envoyer une image',
+simple:`L’image va dans un dossier, la base ne garde que son chemin.`,
+explain:`Le formulaire porte <code>enctype="multipart/form-data"</code>. PHP reçoit le fichier dans <code>$_FILES</code>, vérifie taille et type réel, puis <code>move_uploaded_file()</code> le range sous un nom unique.`,
+code:R`$image = $_FILES['image'] ?? [];
+$imageError = validateImage($image);       // taille et type
+$imagePath = saveExcursionImage($image);   // chemin du fichier
+$excursionData['image_path'] = $imagePath; // seul le chemin va en base`,
+pitfall:`Se fier à l’extension du nom. <code>getimagesize()</code> lit le contenu réel.`,
+task:`Supprime l’ancienne image envoyée quand elle est remplacée.`,
+demo:'upload',fns:['hasUploadedFile','validateImage','imageExtension','saveExcursionImage']},
+
+{id:'exceptions',cat:'Web et sécurité',title:'Gérer les erreurs avec try/catch',
+simple:`Si une erreur survient dans <code>try</code>, <code>catch</code> prend le relais.`,
+explain:`PDO lance une <code>PDOException</code> quand une requête échoue. Dans <code>catch</code>, on annule la transaction ou on affiche un message clair. <code>throw</code> lance soi-même une exception.`,
+pitfall:`Afficher le message SQL brut révèle la structure de la base. Le détail va dans un journal avec <code>error_log()</code>.`,
+demo:'trycatch',fns:['saveExcursion','createReservation']},
+
+/* ---------------- BDD ---------------- */
+{id:'pdo',cat:'Base de données',title:'PDO et requêtes préparées',
+simple:`PDO relie PHP à la base. Une requête préparée sépare le SQL des valeurs et bloque les injections.`,
+explain:`<code>prepare()</code> envoie la requête avec des <code>?</code>, <code>execute()</code> fournit les valeurs, <code>fetch()</code> lit une ligne et <code>fetchAll()</code> toutes. Un <code>?</code> ne remplace jamais un nom de table, d’où la liste blanche de <code>tableIsAllowed()</code>.`,
+code:R`$pdo = getDbConnection();
+$statement = $pdo->prepare('SELECT * FROM users WHERE id = ?');
+$statement->execute([2]); // 2 remplace le ?
+$user = $statement->fetch();
+
+// Même chose avec l'outil du projet
+$user = queryOne('SELECT * FROM users WHERE id = ?', [2]);`,
+pitfall:`Coller une saisie dans le SQL : <code>"... WHERE email = '$email'"</code>.`,
+task:`Écris une requête préparée qui compte les excursions d’un organisateur.`,
+demo:'sql',fns:['getDbConnection','queryAll','queryOne','tableIsAllowed'],
+quiz:['Laquelle de ces requêtes est protégée contre l’injection SQL ?',["queryAll(\"SELECT * FROM users WHERE email = '$e'\")","queryAll('SELECT * FROM users WHERE email = ?', [$e])","queryAll('SELECT * FROM users WHERE email = ' . $e)"],1,'La valeur est transmise à part et ne peut pas modifier le SQL.']},
+
+{id:'crud',cat:'Base de données',title:'Le CRUD',
+simple:`Les quatre actions de base : Créer, Lire, Modifier, Supprimer.`,
+explain:`Les fonctions de <code>crud.php</code> construisent le SQL à partir d’une table et de tableaux, en assemblant les morceaux avec <code>implode()</code>. Elles ne gèrent qu’une table : les jointures sont dans <code>queries.php</code>.`,
+code:R`$parts = ['id = ?', 'user_id = ?'];
+echo 'DELETE FROM reservations WHERE ' . implode(' AND ', $parts);`,out:'DELETE FROM reservations WHERE id = ? AND user_id = ?',
+pitfall:`Un UPDATE ou DELETE sans WHERE touche toute la table. Nos fonctions refusent les conditions vides.`,
+demo:'crud',fns:['create','select','findById','update','delete']},
+
+{id:'relations',cat:'Base de données',title:'Clés et relations',
+simple:`La clé primaire identifie une ligne, la clé étrangère pointe vers une ligne d’une autre table.`,
+explain:`Un utilisateur organise plusieurs excursions (1-N). Excursions et destinations sont en N-N, d’où la table de liaison <code>excursion_destinations</code>.`,
+code:R`-- 1-N, dans la table excursions
+organizer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE
+
+-- N-N
+CREATE TABLE excursion_destinations (
+  -- CASCADE : les liens disparaissent avec l'excursion
+  excursion_id INTEGER REFERENCES excursions(id) ON DELETE CASCADE,
+  -- RESTRICT : impossible de supprimer une destination utilisée
+  destination_id INTEGER REFERENCES destinations(id) ON DELETE RESTRICT,
+  -- chaque couple est unique
+  PRIMARY KEY (excursion_id, destination_id)
+);`,
+pitfall:`Stocker <code>"1,6"</code> dans une colonne : on ne peut ni filtrer proprement ni garantir que les ids existent.`,
+task:`Dessine la table nécessaire pour que les membres mettent des excursions en favori.`,
+demo:'relations',fns:['saveExcursionDestinations','getExcursionDestinationIds','destinationIsLinked'],
+quiz:['Comment modéliser la relation N-N entre excursions et destinations ?',['Une colonne destination_id dans excursions','Une colonne excursion_id dans destinations','Une table de liaison'],2,'Chaque ligne de liaison associe une excursion à une destination.']},
+
+{id:'joins',cat:'Base de données',title:'Les jointures',
+simple:`Une jointure assemble les colonnes de tables liées.`,
+explain:`<code>JOIN ... ON</code> garde les lignes qui correspondent des deux côtés. <code>LEFT JOIN</code> garde toutes celles de gauche. Les alias (<code>e</code>, <code>u</code>) raccourcissent l’écriture.`,
+code:R`SELECT e.title, u.display_name
+FROM excursions e
+JOIN users u ON u.id = e.organizer_id; -- l'organisateur`,
+pitfall:`Joindre deux relations 1-N à la fois multiplie les lignes et fausse les totaux. <code>excursionBaseQuery()</code> l’évite avec deux sous-requêtes.`,
+task:`Liste chaque réservation avec le nom du membre et le titre de l’excursion.`,
+demo:'join',fns:['getMemberReservations','excursionBaseQuery'],
+quiz:['FROM destinations d … JOIN excursion_destinations : laquelle garde les destinations sans excursion ?',['INNER','LEFT'],1,'LEFT JOIN conserve toutes les lignes de gauche.']},
+
+{id:'aggregates',cat:'Base de données',title:'Agrégats et GROUP BY',
+simple:`Un agrégat résume plusieurs lignes en un chiffre.`,
+explain:`<code>GROUP BY</code> forme les groupes, <code>COUNT</code>, <code>SUM</code> et <code>AVG</code> calculent. <code>WHERE</code> filtre avant le regroupement, <code>HAVING</code> après. <code>COUNT(colonne)</code> ignore les NULL, contrairement à <code>COUNT(*)</code>.`,
+code:R`SELECT COALESCE(SUM(participants), 0) -- 0 si aucune ligne
+FROM reservations
+WHERE excursion_id = 12 AND status = 'confirmee';`,out:'0',
+pitfall:`<code>WHERE COUNT(*) > 2</code> est refusé : il faut <code>HAVING</code>.`,
+task:`Calcule le chiffre d’affaires de chaque excursion.`,
+demo:'agg',fns:['statsDestinationsCount','statsByCountry','statsPopularDestinations'],
+quiz:['Quel mot-clé filtre les groupes après GROUP BY ?',['WHERE','HAVING','ORDER BY'],1,'HAVING s’applique aux groupes.']},
+
+{id:'transactions',cat:'Base de données',title:'Transactions et verrous',
+simple:`Dans une transaction, tout réussit ou tout est annulé.`,
+explain:`<code>beginTransaction()</code> ouvre, <code>commit()</code> valide, <code>rollBack()</code> annule. <code>SELECT ... FOR UPDATE</code> verrouille une ligne pour que deux réservations simultanées passent l’une après l’autre.`,
+code:R`$pdo->beginTransaction();
+try {
+    $id = create('excursions', $data);
+    saveExcursionDestinations($id, $ids);
+    $pdo->commit();   // tout a marché
+} catch (Exception $error) {
+    $pdo->rollBack(); // on annule tout
+}`,
+pitfall:`Ouvrir la transaction sur une connexion et exécuter les requêtes sur une autre.`,
+demo:'race',fns:['saveExcursion','createReservation'],
+quiz:['Sans FOR UPDATE, deux membres lisent « 1 place libre » en même temps. Que risque-t-on ?',['Les deux réservations sont acceptées','Les deux sont refusées','La seconde attend automatiquement'],0,'C’est une race condition : le verrou oblige la seconde à attendre.']},
+
+{id:'triggers',cat:'Base de données',title:'Contraintes et triggers',
+simple:`La base applique ses propres règles, même si PHP laisse passer une erreur.`,
+explain:`<code>NOT NULL</code>, <code>CHECK</code> et <code>UNIQUE</code> couvrent les cas simples. Un trigger lance automatiquement une fonction avant ou après une écriture ; <code>NEW</code> y désigne la nouvelle ligne.`,
+code:R`capacity INTEGER NOT NULL CHECK (capacity > 0)
+
+CREATE TRIGGER excursion_future_date
+BEFORE INSERT OR UPDATE OF starts_at ON excursions    -- quand
+FOR EACH ROW EXECUTE FUNCTION check_excursion_date(); -- quoi`,
+code2:R`-- Unicité limitée aux réservations actives
+CREATE UNIQUE INDEX reservations_active_unique
+    ON reservations (user_id, excursion_id)
+    WHERE status IN ('en_attente', 'confirmee');`,
+pitfall:`Insérer une excursion et ses destinations hors transaction : le trigger différé refuse l’excursion. Ce contrôle a lieu au COMMIT.`,
+task:`Écris un trigger qui empêche de réduire la capacité sous le nombre d’inscrits.`,
+demo:'trigger',fns:['checkReservation','emailExists']}
+];
+
+/* F(nom, fichier, description, params à préciser, retour, exemple, résultat, options) */
+const FUNCS = [];
+function F(name,file,desc,params,ret,ex,out,o={}){FUNCS.push(Object.assign({name,file,desc,params,ret,ex,out},o));}
+const H='includes/helpers.php',V='includes/validation.php',C='database/crud.php',A='database/auth.php',Q='database/queries.php';
+
+F('escapeHtml',H,'Neutralise les caractères HTML d’un texte avant affichage.',[],'Le texte échappé.',R`echo escapeHtml('<b>Salut</b>');`,'&lt;b&gt;Salut&lt;/b&gt;');
+F('redirect',H,'Redirige vers une autre adresse et arrête le script.',[],'Rien : le script s’arrête.',R`redirect('index.php');
+echo 'Cette ligne ne s’exécute jamais';`,'Le navigateur ouvre index.php');
+F('isValidId',H,'Vrai si le texte ne contient que des chiffres (9 maximum).',[],'true ou false.',R`var_dump(isValidId('12'));
+var_dump(isValidId('abc'));`,'bool(true)\nbool(false)');
+F('setFlash',H,'Mémorise un message pour la prochaine page.',[['$type',"'success' ou 'error'."]],'Rien.',R`setFlash('success', 'Excursion créée.');`,"$_SESSION['flash']['success'] = 'Excursion créée.'");
+F('getFlash',H,'Lit un message flash et l’efface.',[['$type',"'success' ou 'error'."]],'Le message, ou null.',R`$message = getFlash('success'); // 'Excursion créée.'
+$again = getFlash('success');   // null`,'');
+F('saveFormValues',H,'Garde en session la saisie d’un formulaire, sans les mots de passe.',[],'Rien.',R`saveFormValues(['email' => 'a@b.ma', 'password' => 'secret']);`,"$_SESSION['form_values'] = ['email' => 'a@b.ma']");
+F('formValue',H,'Relit un champ gardé par saveFormValues().',[],'La valeur gardée, ou $default.',R`// Rien n'a été gardé
+echo formValue('participants', '1');`,'1');
+F('clearFormValues',H,'Efface la saisie gardée en session. Appelée par footer.php.',[],'Rien.',R`clearFormValues();`,"$_SESSION['form_values'] n’existe plus");
+F('saveFormErrors',H,'Garde en session les erreurs pour la page suivante.',[['$errors','Tableau [champ => message].']],'Rien.',R`saveFormErrors(['email' => 'Adresse e-mail invalide.']);`,"$_SESSION['form_errors'] contient l’erreur");
+F('getFormErrors',H,'Lit les erreurs gardées en session et les efface.',[],'Le tableau des erreurs, ou [].',R`$errors = getFormErrors();`,'[]');
+F('currentUser',H,'Renvoie l’utilisateur connecté.',[],'[id, display_name, email, role], ou null pour un visiteur.',R`$user = currentUser();
+echo $user['display_name'];`,'Salma Amrani');
+F('loginUser',H,'Renouvelle l’id de session et y mémorise l’utilisateur.',[['$user','Ligne de la table users.']],'Rien.',R`loginUser($user);`,"$_SESSION['user'] contient id, display_name, email, role");
+F('requireLogin',H,'Renvoie les visiteurs non connectés vers la connexion.',[],'Rien.',R`requireLogin();
+// Ici, on est sûr que quelqu'un est connecté.`,'Visiteur → /auth/login.php');
+F('requireAdmin',H,'Réserve la page aux administrateurs.',[],'Rien.',R`requireAdmin();`,'Membre → /public/index.php avec un message d’erreur');
+F('requireGuest',H,'Renvoie à l’accueil un utilisateur déjà connecté.',[],'Rien.',R`requireGuest();`,'Connecté → /public/index.php');
+F('difficultyLabel',H,'Libellé lisible d’une difficulté.',[['$difficulty',"'facile', 'intermediaire' ou 'difficile'."]],'Le libellé.',R`echo difficultyLabel('intermediaire');`,'Intermédiaire');
+F('statusLabel',H,'Libellé lisible d’un statut de réservation.',[['$status',"'en_attente', 'confirmee' ou 'annulee'."]],'Le libellé.',R`echo statusLabel('confirmee');`,'Confirmée');
+F('formatPrice',H,'Met un prix en forme.',[],"'Gratuit' ou le prix suivi de MAD.",R`echo formatPrice(1250.5); // 1 250,50 MAD
+echo formatPrice(0);      // Gratuit`,'');
+F('formatDateTime',H,'Met une date en forme.',[],'La date mise en forme.',R`echo formatDateTime('2027-01-02 07:30:00');`,'02/01/2027 07:30');
+F('hasUploadedFile',H,'Vrai si l’utilisateur a choisi un fichier (même refusé ensuite).',[['$file','Un élément de $_FILES.']],'true ou false.',R`$hasNewImage = hasUploadedFile($_FILES['image'] ?? []);`,'bool(true)');
+F('imageExtension',H,'Déduit l’extension du contenu réel de l’image.',[],"'jpg', 'png', 'webp', ou '' si le fichier est refusé.",R`echo imageExtension('/tmp/phpA1b2');`,'jpg');
+F('saveExcursionImage',H,'Déplace l’image envoyée dans public/images/excursions avec un nom unique.',[['$file','Un élément de $_FILES.']],"Le chemin web de l’image, ou '' en cas d’échec.",R`$path = saveExcursionImage($_FILES['image']);`,"'/public/images/excursions/excursion-6772a1b3c4d5e6.12345678.jpg'");
+
+F('validateEmail',V,'Vérifie le format d’un e-mail.',[],"'' si elle est valide, sinon un message.",R`echo validateEmail('salma@');`,'Adresse e-mail invalide.');
+F('validatePassword',V,'Vérifie qu’un mot de passe fait au moins 8 caractères.',[],"'' s’il est valide, sinon un message.",R`echo validatePassword('abc');`,'Le mot de passe doit contenir au moins 8 caractères.');
+F('isPositiveInteger',V,'Vrai pour un entier supérieur à 0 (9 chiffres maximum).',[],'true ou false.',R`var_dump(isPositiveInteger('5'));
+var_dump(isPositiveInteger('-2'));`,'bool(true)\nbool(false)');
+F('validateLoginData',V,'Contrôle le formulaire de connexion.',[['$data','Tableau avec email et password.']],'[champ => message], ou [] si valide.',R`$errors = validateLoginData(['email' => 'a@b.ma', 'password' => '']);`,"['password' => 'Le mot de passe est obligatoire.']");
+F('validateRegisterData',V,'Contrôle le formulaire d’inscription.',[['$data','Tableau avec display_name, email, password, confirmation.']],'[champ => message], ou [] si valide.',R`$errors = validateRegisterData($data);`,"['confirmation' => 'Les mots de passe ne correspondent pas.']",{play:[['display_name','Nom','Salma'],['email','E-mail','a@b.ma'],['password','Mot de passe','12345678'],['confirmation','Confirmation','1234']],run:v=>P(vRegister(v))});
+F('validateProfileData',V,'Contrôle le formulaire de profil (mot de passe facultatif).',[['$data','Tableau avec display_name, email, password, confirmation.']],'[champ => message], ou [] si valide.',R`$errors = validateProfileData($form);`,'[]');
+F('validateDestinationData',V,'Vérifie que les trois champs d’une destination sont remplis.',[['$data','Tableau avec name, country, description.']],'[champ => message], ou [] si valide.',R`$errors = validateDestinationData($form);`,"['name' => 'Le nom est obligatoire.']");
+F('validateExcursionData',V,'Contrôle tous les champs d’une excursion.',[['$checkFutureDate','false pour accepter une date passée.']],'[champ => message], ou [] si valide.',R`$errors = validateExcursionData($form, $dateChanged);`,"['starts_at' => 'La date de l'excursion doit être dans le futur.']",{play:[['title','Titre','Atlas'],['starts_at','Départ','2020-05-01 10:00'],['capacity','Places','0'],['price','Prix','100'],['difficulty','Difficulté',['facile','intermediaire','difficile','(aucune)']],['dest','Destinations cochées',['oui','non']],['chk','Exiger une date future',['oui','non']]],run:v=>P(vExc(v))});
+F('validateImage',V,'Vérifie qu’il s’agit d’une image JPG, PNG ou WEBP de 2 Mo maximum.',[['$file','Un élément de $_FILES.']],"'' si l’image est valide, sinon un message.",R`$imageError = validateImage($_FILES['image']);`,"''");
+F('validateReservationData',V,'Exige un nombre de participants entier et positif.',[['$data','Tableau avec participants.']],'[champ => message], ou [] si valide.',R`$errors = validateReservationData(['participants' => '0']);`,"['participants' => 'Le nombre de participants doit être un entier strictement positif.']");
+
+F('getDbConnection','database/connection.php','Ouvre la connexion PDO au premier appel (identifiants lus avec getenv()), puis la réutilise.',[],'L’objet PDO.',R`$pdo = getDbConnection();`,'object(PDO)');
+F('tableIsAllowed',C,'Vrai si la table est dans la liste autorisée.',[],'true ou false.',R`var_dump(tableIsAllowed('users'));`,'bool(true)');
+F('select',C,'Lit des lignes d’une table.',[['$conditions','Tableau [colonne => valeur], facultatif.']],'La liste des lignes trouvées.',R`$rows = select('destinations', ['country' => 'Maroc']);`,'SELECT * FROM destinations WHERE country = ?',{play:[['c','Pays (vide = tous)','Portugal']],run:v=>"SELECT * FROM destinations"+(v.c?" WHERE country = ?\nValeurs : "+P([v.c]):'')+"\n\n"+P(DEST.filter(d=>!v.c||d.country===v.c))});
+F('findById',C,'Lit une ligne par son id.',[],'La ligne, ou null.',R`$destination = findById('destinations', 1);`,"['id' => 1, 'name' => 'Marrakech', ...]");
+F('create',C,'Ajoute une ligne dans une table.',[['$data','Tableau [colonne => valeur].']],'L’id créé, true pour la table de liaison, ou false si la table est refusée.',R`$id = create('destinations', [
+    'name' => 'Rabat',
+    'country' => 'Maroc',
+    'description' => 'Capitale du royaume.'
+]);`,'13');
+F('update',C,'Modifie les lignes qui correspondent aux conditions.',[['$data','Nouvelles valeurs [colonne => valeur].'],['$conditions','Lignes visées (obligatoire).']],'true si au moins une ligne a changé.',R`update('reservations', ['status' => 'annulee'], ['id' => 5]);`,'UPDATE reservations SET status = ? WHERE id = ?');
+F('delete',C,'Supprime les lignes qui correspondent aux conditions.',[['$conditions','Lignes visées (obligatoire).']],'true si au moins une ligne a été supprimée.',R`delete('excursions', ['id' => 3, 'organizer_id' => 2]);`,'DELETE FROM excursions WHERE id = ? AND organizer_id = ?',{play:[['id','id (vide = aucune condition)','3']],run:v=>v.id?'DELETE FROM excursions WHERE id = ?\nValeurs : '+P([v.id]):'Refusé : aucune condition.\nfalse'});
+F('queryAll',C,'Exécute un SELECT et renvoie toutes les lignes.',[['$sql','La requête avec des ?.'],['$values','Les valeurs, dans l’ordre des ?.']],'La liste des lignes.',R`$rows = queryAll('SELECT * FROM destinations WHERE country = ?', ['Maroc']);`,"[0 => [...], 1 => [...]]");
+F('queryOne',C,'Exécute un SELECT et renvoie la première ligne.',[['$sql','La requête avec des ?.'],['$values','Les valeurs, dans l’ordre des ?.']],'Une ligne, ou null.',R`$row = queryOne('SELECT * FROM users WHERE id = ?', [99]);`,'NULL');
+
+F('registerUser',A,'Crée un compte membre en hachant son mot de passe.',[['$password','En clair ; seul le hash est enregistré.']],'L’id du nouveau compte.',R`$id = registerUser('Imane', 'imane@test.ma', 'motdepasse1');`,'8');
+F('getUserByEmail',A,'Cherche un compte par e-mail, majuscules ignorées.',[],'La ligne complète (avec le hash), ou null.',R`$user = getUserByEmail('SALMA@tripmate.test');`,"['id' => 2, 'display_name' => 'Salma Amrani', ...]");
+F('getUserById',A,'Cherche un compte par id, sans le hash du mot de passe.',[],'La ligne, ou null.',R`$user = getUserById(2);`,"['id' => 2, 'display_name' => 'Salma Amrani', ...]");
+F('emailExists',A,'Vrai si un autre compte utilise cet e-mail.',[['$ignoredId','Compte à ignorer (utile pour le profil).']],'true ou false.',R`emailExists('salma@tripmate.test');     // true
+emailExists('salma@tripmate.test', 2);  // false`,'',{play:[['e','E-mail','salma@tripmate.test'],['i','Id ignoré','0']],run:v=>B(USERS.some(u=>u.email===v.e.toLowerCase()&&u.id!=v.i))});
+
+F('excursionBaseQuery',Q,'Début de requête commun : excursion, organisateur, inscrits et destinations.',[],'Un texte SQL sans WHERE.',R`$sql = excursionBaseQuery() . ' WHERE e.id = ?';`,'SELECT e.*, u.display_name AS organizer_name, ... WHERE e.id = ?');
+F('getPublicExcursions',Q,'Liste les excursions à venir. Tous les filtres sont facultatifs.',[['$search','Texte cherché dans le titre.']],'La liste des excursions, triée par date.',R`$excursions = getPublicExcursions('atlas', 'difficile');`,"[0 => ['title' => 'Randonnée dans l'Atlas', ...]]",{play:[['q','Recherche',''],['d','Difficulté',['','facile','intermediaire','difficile']],['dest','Id destination','']],run:v=>P(EXC.filter(e=>e.title.toLowerCase().includes(v.q.toLowerCase())&&(!v.d||e.difficulty===v.d)&&(!v.dest||e.dest.includes(+v.dest))).map(e=>e.title))});
+F('getExcursionDetails',Q,'Charge une excursion avec organisateur, inscrits et destinations.',[],'La ligne, ou null.',R`$excursion = getExcursionDetails(1);`,"['title' => 'Randonnée dans l'Atlas', 'organizer_name' => 'Salma Amrani', 'registered' => 3, ...]");
+F('getMemberExcursions',Q,'Liste les excursions organisées par un membre.',[],'La liste des excursions.',R`$excursions = getMemberExcursions(2);`,"[0 => [...], 1 => [...]]");
+F('getExcursionDestinationIds',Q,'Donne les ids des destinations d’une excursion.',[],'Une liste d’entiers.',R`$ids = getExcursionDestinationIds(1);`,'[1, 6]');
+F('saveExcursionDestinations',Q,'Remplace les destinations d’une excursion (supprime puis recrée les liens).',[],'Rien.',R`saveExcursionDestinations(1, [1, 6]);`,'2 lignes dans excursion_destinations');
+F('saveExcursion',Q,'Crée ou modifie une excursion et ses destinations dans une seule transaction.',[['$excursionId','0 pour créer, sinon l’id à modifier.'],['$data','Colonnes à enregistrer.']],'true ou false.',R`if (saveExcursion(0, 2, $excursionData, [1, 6])) {
+    setFlash('success', 'Excursion créée.');
+}`,'bool(true)');
+F('getDestinations',Q,'Liste toutes les destinations par ordre alphabétique.',[],'La liste des destinations.',R`$destinations = getDestinations();`,"[0 => ['name' => 'Agadir', ...], ...]");
+F('destinationNameExists',Q,'Vrai si une autre destination porte ce nom (casse et espaces ignorés).',[['$ignoredId','Destination à ignorer.']],'true ou false.',R`var_dump(destinationNameExists(' marrakech '));`,'bool(true)');
+F('destinationIsLinked',Q,'Vrai si au moins une excursion utilise cette destination.',[],'true ou false.',R`var_dump(destinationIsLinked(10)); // Dakhla`,'bool(false)');
+F('getMemberReservations',Q,'Liste les réservations d’un membre avec le titre et la date de l’excursion.',[],'La liste, de la plus récente à la plus ancienne.',R`$reservations = getMemberReservations(2);`,"[0 => ['title' => 'Barcelone moderniste', 'status' => 'confirmee', ...]]");
+F('getActiveReservation',Q,'Cherche la réservation en cours d’un membre pour une excursion.',[],'La réservation, ou null.',R`$alreadyBooked = getActiveReservation(3, 1);`,"['id' => 1, 'participants' => 2, 'status' => 'confirmee']");
+F('checkReservation',Q,'Vérifie les règles métier avant de réserver.',[['$excursion','Ligne de la table excursions, ou null.']],"'' si c’est possible, sinon la raison du refus.",R`$error = checkReservation(2, $excursion, 1);`,'Vous ne pouvez pas réserver votre propre excursion.',{play:[['u','Membre',['7 - Omar','2 - Salma (organisatrice)','3 - Youssef (déjà inscrit)']],['n','Participants (9 places libres)','2'],['past','Déjà commencée ?',['non','oui']]],run:v=>{const u=+v.u[0];return P(u===2?'Vous ne pouvez pas réserver votre propre excursion.':v.past==='oui'?'Cette excursion a déjà commencé.':u===3?'Vous avez déjà une réservation active pour cette excursion.':+v.n>9?'Il ne reste pas assez de places pour cette réservation.':'')}});
+F('createReservation',Q,'Crée une réservation confirmée en verrouillant l’excursion pendant l’opération.',[],"'' en cas de succès, sinon un message d’erreur.",R`$error = createReservation(7, 1, 2);
+if ($error !== '') {
+    setFlash('error', $error);
+}`,"''",{demo:'race'});
+F('statsDestinationsCount',Q,'Nombre d’excursions par destination, même à zéro.',[],'Lignes name, country, nb_excursions.',R`$byDestination = statsDestinationsCount();`,"['name' => 'Marrakech', 'country' => 'Maroc', 'nb_excursions' => 3]");
+F('statsByCountry',Q,'Nombre d’excursions et prix moyen par pays. DISTINCT compte chaque excursion une seule fois par pays.',[],'Lignes country, nb_excursions, prix_moyen.',R`$byCountry = statsByCountry();`,"['country' => 'Portugal', 'nb_excursions' => 1, 'prix_moyen' => '890.00']");
+F('statsPopularDestinations',Q,'Liste les destinations liées à au moins 3 excursions.',[],'Lignes name, country, nb_excursions.',R`$popular = statsPopularDestinations();`,"['name' => 'Marrakech', 'nb_excursions' => 3]");
+
+/* Fonctions natives : [groupe, nom, rôle, exemple, résultat] */
+const NATIVE = [
+['Texte','trim','Enlève les espaces au début et à la fin.',"trim('  Atlas  ')",'Atlas'],
+['Texte','strlen','Compte les octets d’un texte (un accent en compte 2).',"strlen('Atlas')",'5'],
+['Texte','implode','Assemble un tableau en un texte.',"implode(', ', ['Fès', 'Rabat'])",'Fès, Rabat'],
+['Texte','htmlspecialchars','Neutralise les caractères HTML.',"htmlspecialchars('<i>')",'&lt;i&gt;'],
+['Texte','number_format','Met un nombre en forme.',"number_format(1500, 2, ',', ' ')",'1 500,00'],
+['Texte','uniqid','Génère un identifiant unique basé sur l’heure.',"uniqid('img-')",'img-6772a1b3c4d5e'],
+['Vérification','isset','Vrai si la variable existe et n’est pas null.',"isset($_GET['id'])",'true ou false'],
+['Vérification','empty','Vrai si la valeur est vide, 0, null ou absente.',"empty([])",'true'],
+['Vérification','ctype_digit','Vrai si le texte ne contient que des chiffres.',"ctype_digit('42')",'true'],
+['Vérification','is_numeric','Vrai si la valeur est un nombre.',"is_numeric('12.5')",'true'],
+['Vérification','is_string','Vrai si la valeur est un texte.',"is_string(12)",'false'],
+['Vérification','is_array','Vrai si la valeur est un tableau.',"is_array([1, 2])",'true'],
+['Vérification','in_array','Vrai si la valeur est dans le tableau.',"in_array('facile', ['facile', 'difficile'])",'true'],
+['Vérification','filter_var','Valide une valeur selon un filtre.',"filter_var('a@b.ma', FILTER_VALIDATE_EMAIL)",'a@b.ma'],
+['Vérification','round','Arrondit un nombre.',"round(9.456, 2)",'9.46'],
+['Dates','time','L’instant présent, en secondes depuis 1970.',"time()",'1798617600'],
+['Dates','strtotime','Convertit une date texte en secondes.',"strtotime('2027-01-01')",'1798761600'],
+['Dates','date','Met en forme un instant.',"date('d/m/Y', 1798761600)",'01/01/2027'],
+['Web et session','session_start','Démarre ou reprend la session.',"session_start()",'$_SESSION disponible'],
+['Web et session','session_regenerate_id','Change l’identifiant de session.',"session_regenerate_id(true)",'nouvel identifiant'],
+['Web et session','session_destroy','Détruit la session.',"session_destroy()",'session supprimée'],
+['Web et session','unset','Supprime une variable ou une clé.',"unset($_SESSION['flash'])",'clé supprimée'],
+['Web et session','header','Envoie un en-tête HTTP.',"header('Location: index.php')",'redirection'],
+['Web et session','exit / die','Arrête immédiatement le script.',"die('Erreur')",'Erreur'],
+['Web et session','getenv','Lit une variable d’environnement.',"getenv('DB_HOST')",'db'],
+['Sécurité','password_hash','Crée l’empreinte d’un mot de passe.',"password_hash('secret123', PASSWORD_DEFAULT)",'$2y$10$...'],
+['Sécurité','password_verify','Compare un mot de passe à son empreinte.',"password_verify('secret123', $hash)",'true'],
+['Fichiers','getimagesize','Lit les dimensions et le type d’une image.',"getimagesize('a.jpg')['mime']",'image/jpeg'],
+['Fichiers','move_uploaded_file','Déplace un fichier envoyé vers son dossier final.',"move_uploaded_file($tmp, $dest)",'true'],
+['PDO','setAttribute','Règle une option de PDO.',"$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION)",'exceptions activées'],
+['PDO','prepare','Prépare une requête.',"$s = $pdo->prepare('SELECT * FROM users WHERE id = ?')",'PDOStatement'],
+['PDO','execute','Exécute la requête avec ses valeurs.',"$s->execute([2])",'true'],
+['PDO','fetch','Lit la ligne suivante.',"$s->fetch()","['id' => 2, ...]"],
+['PDO','fetchAll','Lit toutes les lignes.',"$s->fetchAll()","[0 => [...], 1 => [...]]"],
+['PDO','rowCount','Nombre de lignes touchées.',"$s->rowCount()",'1'],
+['PDO','beginTransaction','Démarre une transaction.',"$pdo->beginTransaction()",'transaction ouverte'],
+['PDO','commit','Valide la transaction.',"$pdo->commit()",'changements enregistrés'],
+['PDO','rollBack','Annule la transaction.',"$pdo->rollBack()",'changements annulés'],
+['PDO','inTransaction','Vrai si une transaction est en cours.',"$pdo->inTransaction()",'true ou false'],
+['SQL','COUNT','Compte des lignes.',"SELECT COUNT(*) FROM users",'7'],
+['SQL','SUM','Additionne des valeurs.',"SELECT SUM(participants) FROM reservations WHERE excursion_id = 1",'3'],
+['SQL','AVG','Calcule une moyenne.',"SELECT AVG(price) FROM excursions",'≈ 287.69'],
+['SQL','ROUND','Arrondit.',"SELECT ROUND(287.6923, 2)",'287.69'],
+['SQL','COALESCE','Remplace NULL par une valeur de secours.',"SELECT COALESCE(NULL, 0)",'0'],
+['SQL','STRING_AGG','Assemble plusieurs lignes en un texte.',"SELECT STRING_AGG(name, ', ') FROM destinations WHERE id IN (1, 6)",'Marrakech, Imlil'],
+['SQL','DISTINCT','Supprime les doublons.',"SELECT DISTINCT country FROM destinations",'Maroc, Portugal, Espagne'],
+['SQL','ILIKE','Recherche de texte sans tenir compte de la casse.',"WHERE title ILIKE '%atlas%'",'Randonnée dans l\'Atlas'],
+['SQL','lower','Met en minuscules.',"SELECT lower('FES')",'fes'],
+['SQL','btrim','Enlève les espaces autour.',"SELECT btrim('  Fès ')",'Fès'],
+['SQL','NOW / clock_timestamp','Date et heure actuelles.',"SELECT NOW()",'2026-12-30 09:40:00+00'],
+['SQL','length','Longueur d’un texte.',"SELECT length('abc')",'3'],
+['SQL','isfinite','Vrai si la date n’est pas infinie.',"SELECT isfinite(NOW())",'true'],
+['SQL','FILTER','Limite un agrégat à certaines lignes.',"SUM(participants) FILTER (WHERE status = 'confirmee')",'total confirmé'],
+['SQL','LIMIT','Garde seulement les premières lignes.',"SELECT name FROM destinations ORDER BY name LIMIT 1",'Agadir'],
+['SQL','IS NULL','Teste l’absence de valeur.',"SELECT NULL IS NULL",'true'],
+['SQL','IN','Vrai si la valeur est dans une liste.',"SELECT 'annulee' IN ('en_attente', 'confirmee')",'false'],
+['SQL','EXISTS','Vrai si une sous-requête renvoie au moins une ligne.',"SELECT EXISTS (SELECT 1 FROM users)",'true'],
+['SQL','RETURNING','Renvoie la ligne qui vient d’être écrite.',"INSERT INTO destinations (...) VALUES (...) RETURNING id",'13'],
+['SQL','INTERVAL','Représente une durée.',"SELECT DATE '2027-01-10' - INTERVAL '2 days'",'2027-01-08'],
+['Triggers SQL','check_excursion_date','Refuse une date de départ passée.',"INSERT INTO excursions (..., starts_at) VALUES (..., '2020-01-01')",'ERROR: The excursion must start in the future.'],
+['Triggers SQL','check_excursion_has_destination','Au COMMIT, refuse une excursion sans destination.',"INSERT INTO excursions (...);\nCOMMIT;",'ERROR: Excursion 14 must have at least one destination.'],
+['Triggers SQL','check_reservation_rules','Refuse la réservation de sa propre excursion ou au-delà de la capacité.',"INSERT INTO reservations (user_id, excursion_id, participants) VALUES (7, 13, 1)",'ERROR: Not enough seats available.'],
+['JavaScript','confirm','Demande une confirmation dans le navigateur.',"onsubmit=\"return confirm('Supprimer ?');\"",'true si OK']
+];
+
+const SRC = {"escapeHtml":{"sig":"escapeHtml($text)","src":"function escapeHtml($text)\n{\n    return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');\n}","use":[["auth/login.php",5,38,"\u003C?php if ($success): ?\u003E\u003Cdiv class=\"form-message success-message\"\u003E\u003C?= escapeHtml($success) ?\u003E\u003C/div\u003E\u003C?php endif; ?\u003E"],["auth/register.php",6,39,"\u003Cinput type=\"text\" id=\"display_name\" name=\"display_name\" value=\"\u003C?= escapeHtml(formValue('display_name')) ?\u003E\" autocomplete=\"name\"\u003E"],["includes/header.php",3,15,"\u003Ctitle\u003E\u003C?= escapeHtml($pageTitle) ?\u003E | TripMate\u003C/title\u003E"],["pages/admin/destination-form.php",8,74,"\u003Ch1\u003E\u003C?= escapeHtml($pageTitle) ?\u003E\u003C/h1\u003E"],["pages/admin/destinations.php",6,62,"\u003Ctd\u003E\u003C?= escapeHtml($destination['id']) ?\u003E\u003C/td\u003E"],["pages/member/excursion-form.php",20,151,"\u003Ch1\u003E\u003C?= escapeHtml($pageTitle) ?\u003E\u003C/h1\u003E"],["pages/member/index.php",9,48,"\u003Cimg class=\"table-image\" src=\"\u003C?= escapeHtml($excursion['image_path']) ?\u003E\" alt=\"\u003C?= escapeHtml($excursion['title']) ?\u003E\"\u003E"],["pages/member/profile.php",7,79,"\u003Cp\u003EInscrit le \u003C?= escapeHtml(formatDateTime($user['registered_at'])) ?\u003E — rôle : \u003C?= escapeHtml($roleLabel) ?\u003E\u003C/p\u003E"],["pages/member/reservations.php",7,72,"\u003Ca href=\"../../public/excursion.php?id=\u003C?= escapeHtml($reservation['excursion_id']) ?\u003E\"\u003E"],["public/excursion.php",16,42,"\u003Cimg class=\"detail-image\" src=\"\u003C?= escapeHtml($excursion['image_path']) ?\u003E\" alt=\"\u003C?= escapeHtml($excursion['title']) ?\u003E\"\u003E"],["public/index.php",12,39,"\u003Cinput type=\"search\" name=\"q\" placeholder=\"Rechercher par titre\" value=\"\u003C?= escapeHtml($search) ?\u003E\"\u003E"],["public/statistics.php",9,34,"\u003Ctd\u003E\u003C?= escapeHtml($row['name']) ?\u003E\u003C/td\u003E"]]},"redirect":{"sig":"redirect($url)","src":"function redirect($url)\n{\n    header('Location: ' . $url);\n    exit();\n}","use":[["auth/auth.php",7,12,"redirect('login.php');"],["auth/logout.php",1,8,"redirect('login.php');"],["includes/helpers.php",3,123,"redirect('/auth/login.php');"],["pages/admin/destination-form.php",3,25,"redirect('destinations.php');"],["pages/admin/destinations.php",3,18,"redirect('destinations.php');"],["pages/member/excursion-delete.php",3,15,"redirect('index.php');"],["pages/member/excursion-form.php",3,41,"redirect('index.php');"],["pages/member/profile.php",3,16,"redirect('/auth/logout.php');"],["pages/member/reservations.php",4,19,"redirect('reservations.php');"],["pages/member/reserve.php",5,15,"redirect('/public/index.php');"],["public/excursion.php",2,14,"redirect('index.php');"]]},"isValidId":{"sig":"isValidId($id)","src":"function isValidId($id)\n{\n    if (!is_string($id)) {\n        return false;\n    }\n\n    // 9 chiffres maximum pour rester dans la limite d'un entier PostgreSQL.\n    return ctype_digit($id) && strlen($id) \u003C= 9;\n}","use":[["pages/admin/destination-form.php",1,23,"if (!isValidId($_GET['id'])) {"],["pages/admin/destinations.php",1,16,"if (!isValidId($id)) {"],["pages/member/excursion-delete.php",1,20,"if (!isValidId($id)) {"],["pages/member/excursion-form.php",1,39,"if (!isValidId($_GET['id'])) {"],["pages/member/reservations.php",1,17,"if (!isValidId($reservationId)) {"],["pages/member/reserve.php",1,20,"if (!isValidId($excursionId)) {"],["public/excursion.php",1,12,"if (!isValidId($id)) {"],["public/index.php",1,20,"if (!isValidId($destinationId)) {"]]},"setFlash":{"sig":"setFlash($type, $message)","src":"function setFlash($type, $message)\n{\n    $_SESSION['flash'][$type] = $message;\n}","use":[["auth/auth.php",3,34,"setFlash('error', 'E-mail ou mot de passe incorrect.');"],["includes/helpers.php",2,122,"setFlash('error', 'Connectez-vous pour accéder à cette page.');"],["pages/admin/destination-form.php",5,24,"setFlash('error', 'Destination introuvable.');"],["pages/admin/destinations.php",4,17,"setFlash('error', 'Destination introuvable.');"],["pages/member/excursion-delete.php",3,21,"setFlash('error', 'Excursion introuvable.');"],["pages/member/excursion-form.php",5,40,"setFlash('error', 'Excursion introuvable.');"],["pages/member/profile.php",1,63,"setFlash('success', 'Profil mis à jour.');"],["pages/member/reservations.php",4,18,"setFlash('error', 'Réservation introuvable.');"],["pages/member/reserve.php",3,21,"setFlash('error', 'Excursion introuvable.');"],["public/excursion.php",2,13,"setFlash('error', 'Excursion introuvable.');"]]},"getFlash":{"sig":"getFlash($type)","src":"function getFlash($type)\n{\n    $message = $_SESSION['flash'][$type] ?? null;\n    unset($_SESSION['flash'][$type]);\n    return $message;\n}","use":[["auth/login.php",2,7,"$error = getFlash('error');"],["includes/header.php",2,7,"$flashSuccess = getFlash('success');"]]},"saveFormValues":{"sig":"saveFormValues($values)","src":"function saveFormValues($values)\n{\n    // On ne garde jamais un mot de passe dans la session.\n    unset($values['password'], $values['confirmation']);\n    $_SESSION['form_values'] = $values;\n}","use":[["auth/auth.php",3,25,"saveFormValues($data);"],["pages/member/reserve.php",2,33,"saveFormValues($data);"]]},"formValue":{"sig":"formValue($field, $default = '')","src":"function formValue($field, $default = '')\n{\n    return $_SESSION['form_values'][$field] ?? $default;\n}","use":[["auth/login.php",1,44,"\u003Cinput type=\"email\" id=\"email\" name=\"email\" value=\"\u003C?= escapeHtml(formValue('email')) ?\u003E\" autocomplete=\"email\"\u003E"],["auth/register.php",2,39,"\u003Cinput type=\"text\" id=\"display_name\" name=\"display_name\" value=\"\u003C?= escapeHtml(formValue('display_name')) ?\u003E\" autocomplete=\"name\"\u003E"],["public/excursion.php",1,73,"\u003Cinput type=\"number\" id=\"participants\" name=\"participants\" min=\"1\" max=\"\u003C?= escapeHtml($seatsLeft) ?\u003E\" value=\"\u003C?= escapeHtml(formValue('participants', '1')) ?\u003E\"\u003E"]]},"clearFormValues":{"sig":"clearFormValues()","src":"function clearFormValues()\n{\n    unset($_SESSION['form_values']);\n}","use":[["auth/login.php",1,64,"\u003C?php clearFormValues(); ?\u003E"],["auth/register.php",1,69,"\u003C?php clearFormValues(); ?\u003E"],["includes/footer.php",1,3,"clearFormValues();"]]},"saveFormErrors":{"sig":"saveFormErrors($errors)","src":"function saveFormErrors($errors)\n{\n    $_SESSION['form_errors'] = $errors;\n}","use":[["auth/auth.php",2,26,"saveFormErrors($errors);"],["pages/member/reserve.php",1,34,"saveFormErrors($errors);"]]},"getFormErrors":{"sig":"getFormErrors()","src":"function getFormErrors()\n{\n    $errors = $_SESSION['form_errors'] ?? [];\n    unset($_SESSION['form_errors']);\n    return $errors;\n}","use":[["auth/login.php",1,6,"$errors = getFormErrors();"],["auth/register.php",1,6,"$errors = getFormErrors();"],["public/excursion.php",1,26,"$errors = getFormErrors();"]]},"currentUser":{"sig":"currentUser()","src":"function currentUser()\n{\n    return $_SESSION['user'] ?? null;\n}","use":[["includes/header.php",1,6,"$loggedInUser = currentUser();"],["includes/helpers.php",3,121,"if (!currentUser()) {"],["pages/member/excursion-delete.php",1,11,"$user = currentUser();"],["pages/member/excursion-form.php",1,14,"$user = currentUser();"],["pages/member/index.php",1,11,"$user = currentUser();"],["pages/member/profile.php",1,14,"$user = getUserById(currentUser()['id']);"],["pages/member/reservations.php",1,11,"$user = currentUser();"],["pages/member/reserve.php",1,12,"$user = currentUser();"],["public/excursion.php",1,28,"$user = currentUser();"]]},"loginUser":{"sig":"loginUser($user)","src":"function loginUser($user)\n{\n    // Un nouvel identifiant de session protège contre le vol de session.\n    session_regenerate_id(true);\n\n    // On garde seulement l'essentiel, jamais le mot de passe.\n    $_SESSION['user'] = [\n        'id' =\u003E (int) $user['id'],\n        'display_name' =\u003E $user['display_name'],\n        'email' =\u003E $user['email'],\n        'role' =\u003E $user['role'],\n    ];\n}","use":[["auth/auth.php",1,39,"loginUser($user);"]]},"requireLogin":{"sig":"requireLogin()","src":"function requireLogin()\n{\n    if (!currentUser()) {\n        setFlash('error', 'Connectez-vous pour accéder à cette page.');\n        redirect('/auth/login.php');\n    }\n}","use":[["includes/helpers.php",1,130,"requireLogin();"],["pages/member/excursion-delete.php",1,10,"requireLogin();"],["pages/member/excursion-form.php",1,13,"requireLogin();"],["pages/member/index.php",1,10,"requireLogin();"],["pages/member/profile.php",1,11,"requireLogin();"],["pages/member/reservations.php",1,10,"requireLogin();"],["pages/member/reserve.php",1,11,"requireLogin();"]]},"requireAdmin":{"sig":"requireAdmin()","src":"function requireAdmin()\n{\n    requireLogin();\n\n    $user = currentUser();\n    if ($user['role'] !== 'admin') {\n        setFlash('error', 'Accès réservé à l\\'administrateur.');\n        redirect('/public/index.php');\n    }\n}","use":[["pages/admin/destination-form.php",1,11,"requireAdmin();"],["pages/admin/destinations.php",1,10,"requireAdmin();"]]},"requireGuest":{"sig":"requireGuest()","src":"function requireGuest()\n{\n    if (currentUser()) {\n        redirect('/public/index.php');\n    }\n}","use":[["auth/login.php",1,4,"requireGuest();"],["auth/register.php",1,4,"requireGuest();"]]},"difficultyLabel":{"sig":"difficultyLabel($difficulty)","src":"function difficultyLabel($difficulty)\n{\n    if ($difficulty === 'facile') {\n        return 'Facile';\n    }\n    if ($difficulty === 'intermediaire') {\n        return 'Intermédiaire';\n    }\n    if ($difficulty === 'difficile') {\n        return 'Difficile';\n    }\n    return $difficulty;\n}","use":[["pages/member/excursion-form.php",1,206,"\u003C?= difficultyLabel($difficulty) ?\u003E"],["public/excursion.php",1,43,"\u003Cp class=\"badge\"\u003E\u003C?= escapeHtml(difficultyLabel($excursion['difficulty'])) ?\u003E\u003C/p\u003E"],["public/index.php",2,52,"\u003C?= difficultyLabel($option) ?\u003E"]]},"statusLabel":{"sig":"statusLabel($status)","src":"function statusLabel($status)\n{\n    if ($status === 'en_attente') {\n        return 'En attente';\n    }\n    if ($status === 'confirmee') {\n        return 'Confirmée';\n    }\n    if ($status === 'annulee') {\n        return 'Annulée';\n    }\n    return $status;\n}","use":[["pages/member/reservations.php",1,78,"\u003Ctd\u003E\u003C?= escapeHtml(statusLabel($reservation['status'])) ?\u003E\u003C/td\u003E"],["public/excursion.php",1,63,"\u003Cp class=\"alert alert-success\"\u003EVous avez déjà une réservation active (\u003C?= escapeHtml(statusLabel($alreadyBooked['status'])) ?\u003E).\u003C/p\u003E"]]},"formatPrice":{"sig":"formatPrice($price)","src":"function formatPrice($price)\n{\n    if ($price == 0) {\n        return 'Gratuit';\n    }\n    return number_format($price, 2, ',', ' ') . ' MAD';\n}","use":[["public/excursion.php",1,51,"\u003Cli\u003EPrix : \u003C?= escapeHtml(formatPrice($excursion['price'])) ?\u003E\u003C/li\u003E"],["public/index.php",1,73,"\u003Cli\u003EPrix : \u003C?= escapeHtml(formatPrice($excursion['price'])) ?\u003E\u003C/li\u003E"],["public/statistics.php",1,56,"\u003Ctd\u003E\u003C?= escapeHtml(formatPrice($row['prix_moyen'])) ?\u003E\u003C/td\u003E"]]},"formatDateTime":{"sig":"formatDateTime($date)","src":"function formatDateTime($date)\n{\n    return date('d/m/Y H:i', strtotime($date));\n}","use":[["pages/member/index.php",1,55,"\u003Ctd\u003E\u003C?= escapeHtml(formatDateTime($excursion['starts_at'])) ?\u003E\u003C/td\u003E"],["pages/member/profile.php",1,79,"\u003Cp\u003EInscrit le \u003C?= escapeHtml(formatDateTime($user['registered_at'])) ?\u003E — rôle : \u003C?= escapeHtml($roleLabel) ?\u003E\u003C/p\u003E"],["pages/member/reservations.php",2,76,"\u003Ctd\u003E\u003C?= escapeHtml(formatDateTime($reservation['starts_at'])) ?\u003E\u003C/td\u003E"],["public/excursion.php",1,49,"\u003Cli\u003EDépart : \u003C?= escapeHtml(formatDateTime($excursion['starts_at'])) ?\u003E\u003C/li\u003E"],["public/index.php",1,72,"\u003Cli\u003EDépart : \u003C?= escapeHtml(formatDateTime($excursion['starts_at'])) ?\u003E\u003C/li\u003E"]]},"hasUploadedFile":{"sig":"hasUploadedFile($file)","src":"function hasUploadedFile($file)\n{\n    return isset($file['error']) && $file['error'] !== UPLOAD_ERR_NO_FILE;\n}","use":[["pages/member/excursion-form.php",1,98,"$hasNewImage = hasUploadedFile($image);"]]},"imageExtension":{"sig":"imageExtension($filePath)","src":"function imageExtension($filePath)\n{\n    $info = getimagesize($filePath);\n\n    if ($info === false) {\n        return '';\n    }\n    if ($info['mime'] === 'image/jpeg') {\n        return 'jpg';\n    }\n    if ($info['mime'] === 'image/png') {\n        return 'png';\n    }\n    if ($info['mime'] === 'image/webp') {\n        return 'webp';\n    }\n    return '';\n}","use":[["includes/helpers.php",1,230,"$extension = imageExtension($file['tmp_name']);"],["includes/validation.php",1,171,"if (imageExtension($file['tmp_name']) === '') {"]]},"saveExcursionImage":{"sig":"saveExcursionImage($file)","src":"function saveExcursionImage($file)\n{\n    $extension = imageExtension($file['tmp_name']);\n    if ($extension === '') {\n        return '';\n    }\n\n    // Un nom unique évite d'écraser une autre image.\n    $fileName = uniqid('excursion-', true) . '.' . $extension;\n    $folder = __DIR__ . '/../public/images/excursions/';\n\n    if (!move_uploaded_file($file['tmp_name'], $folder . $fileName)) {\n        return '';\n    }\n\n    return '/public/images/excursions/' . $fileName;\n}","use":[["pages/member/excursion-form.php",1,113,"$imagePath = saveExcursionImage($image);"]]},"validateEmail":{"sig":"validateEmail($email)","src":"function validateEmail($email)\n{\n    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {\n        return 'Adresse e-mail invalide.';\n    }\n    return '';\n}","use":[["includes/validation.php",2,38,"$emailError = validateEmail($data['email']);"]]},"validatePassword":{"sig":"validatePassword($password)","src":"function validatePassword($password)\n{\n    if (strlen($password) \u003C 8) {\n        return 'Le mot de passe doit contenir au moins 8 caractères.';\n    }\n    return '';\n}","use":[["includes/validation.php",2,61,"$passwordError = validatePassword($data['password']);"]]},"isPositiveInteger":{"sig":"isPositiveInteger($value)","src":"function isPositiveInteger($value)\n{\n    return ctype_digit((string) $value) && strlen((string) $value) \u003C= 9 && $value \u003E 0;\n}","use":[["includes/validation.php",2,140,"if (!isPositiveInteger($data['capacity'])) {"]]},"validateLoginData":{"sig":"validateLoginData($data)","src":"function validateLoginData($data)\n{\n    $errors = [];\n\n    $emailError = validateEmail($data['email']);\n    if ($emailError !== '') {\n        $errors['email'] = $emailError;\n    }\n\n    if ($data['password'] === '') {\n        $errors['password'] = 'Le mot de passe est obligatoire.';\n    }\n\n    return $errors;\n}","use":[["auth/auth.php",1,23,"$errors = validateLoginData($data);"],["includes/validation.php",1,53,"$errors = validateLoginData($data);"]]},"validateRegisterData":{"sig":"validateRegisterData($data)","src":"function validateRegisterData($data)\n{\n    // On réutilise les contrôles de l'e-mail et du mot de passe.\n    $errors = validateLoginData($data);\n\n    if ($data['display_name'] === '') {\n        $errors['display_name'] = 'Le nom affiché est obligatoire.';\n    } elseif (strlen($data['display_name']) \u003E 100) {\n        $errors['display_name'] = 'Le nom affiché est trop long.';\n    }\n\n    $passwordError = validatePassword($data['password']);\n    if ($passwordError !== '') {\n        $errors['password'] = $passwordError;\n    }\n\n    if ($data['password'] !== $data['confirmation']) {\n        $errors['confirmation'] = 'Les mots de passe ne correspondent pas.';\n    }\n\n    return $errors;\n}","use":[["auth/auth.php",1,54,"$errors = validateRegisterData($data);"]]},"validateProfileData":{"sig":"validateProfileData($data)","src":"function validateProfileData($data)\n{\n    $errors = [];\n\n    if ($data['display_name'] === '') {\n        $errors['display_name'] = 'Le nom affiché est obligatoire.';\n    }\n\n    $emailError = validateEmail($data['email']);\n    if ($emailError !== '') {\n        $errors['email'] = $emailError;\n    }\n\n    // Le mot de passe est facultatif : on le vérifie seulement s'il est rempli.\n    if ($data['password'] !== '') {\n        $passwordError = validatePassword($data['password']);\n        if ($passwordError !== '') {\n            $errors['password'] = $passwordError;\n        }\n        if ($data['password'] !== $data['confirmation']) {\n            $errors['confirmation'] = 'Les mots de passe ne correspondent pas.';\n        }\n    }\n\n    return $errors;\n}","use":[["pages/member/profile.php",1,41,"$errors = validateProfileData($form);"]]},"validateDestinationData":{"sig":"validateDestinationData($data)","src":"function validateDestinationData($data)\n{\n    $errors = [];\n\n    if ($data['name'] === '') {\n        $errors['name'] = 'Le nom est obligatoire.';\n    }\n    if ($data['country'] === '') {\n        $errors['country'] = 'Le pays est obligatoire.';\n    }\n    if ($data['description'] === '') {\n        $errors['description'] = 'La description est obligatoire.';\n    }\n\n    return $errors;\n}","use":[["pages/admin/destination-form.php",1,49,"$errors = validateDestinationData($form);"]]},"validateExcursionData":{"sig":"validateExcursionData($data, $checkFutureDate = true)","src":"function validateExcursionData($data, $checkFutureDate = true)\n{\n    $errors = [];\n\n    if ($data['title'] === '') {\n        $errors['title'] = 'Le titre est obligatoire.';\n    }\n    if ($data['description'] === '') {\n        $errors['description'] = 'La description est obligatoire.';\n    }\n    if ($data['meeting_point'] === '') {\n        $errors['meeting_point'] = 'Le lieu de rendez-vous est obligatoire.';\n    }\n\n    // strtotime transforme une date en nombre de secondes, ou renvoie false.\n    $startTime = strtotime($data['starts_at']);\n    if ($startTime === false) {\n        $errors['starts_at'] = 'La date et l\\'heure de départ sont obligatoires.';\n    } elseif ($checkFutureDate && $startTime \u003C= time()) {\n        $errors['starts_at'] = 'La date de l\\'excursion doit être dans le futur.';\n    }\n\n    if (!isPositiveInteger($data['capacity'])) {\n        $errors['capacity'] = 'Le nombre de places doit être un entier strictement positif.';\n    }\n\n    if (!is_numeric($data['price']) || $data['price'] \u003C 0) {\n        $errors['price'] = 'Le prix ne peut pas être négatif.';\n    }\n\n    $difficulties = ['facile', 'intermediaire', 'difficile'];\n    if (!in_array($data['difficulty'], $difficulties)) {\n        $errors['difficulty'] = 'Choisissez un niveau de difficulté.';\n    }\n\n    if (empty($data['destination_ids'])) {\n        $errors['destination_ids'] = 'Choisissez au moins une destination.';\n    }\n\n    return $errors;\n}","use":[["pages/member/excursion-form.php",1,88,"$errors = validateExcursionData($form, $dateChanged);"]]},"validateImage":{"sig":"validateImage($file)","src":"function validateImage($file)\n{\n    $maxSize = 2 * 1024 * 1024; // 2 Mo en octets\n\n    if ($file['error'] === UPLOAD_ERR_INI_SIZE || $file['size'] \u003E $maxSize) {\n        return 'L\\'image ne doit pas dépasser 2 Mo.';\n    }\n    if ($file['error'] !== UPLOAD_ERR_OK) {\n        return 'L\\'image n\\'a pas pu être envoyée.';\n    }\n    if (imageExtension($file['tmp_name']) === '') {\n        return 'Choisissez une image JPG, PNG ou WEBP.';\n    }\n\n    return '';\n}","use":[["pages/member/excursion-form.php",1,101,"$imageError = validateImage($image);"]]},"validateReservationData":{"sig":"validateReservationData($data)","src":"function validateReservationData($data)\n{\n    $errors = [];\n\n    if (!isPositiveInteger($data['participants'])) {\n        $errors['participants'] = 'Le nombre de participants doit être un entier strictement positif.';\n    }\n\n    return $errors;\n}","use":[["pages/member/reserve.php",1,30,"$errors = validateReservationData($data);"]]},"getDbConnection":{"sig":"getDbConnection()","src":"function getDbConnection()\n{\n    // \"static\" : la variable garde sa valeur entre deux appels de la fonction.\n    static $pdo = null;\n\n    if ($pdo !== null) {\n        return $pdo;\n    }\n\n    // Les identifiants viennent du fichier .env, jamais du code.\n    $host = getenv('DB_HOST');\n    $port = getenv('DB_PORT');\n    $dbName = getenv('DB_NAME');\n    $user = getenv('DB_USER');\n    $password = getenv('DB_PASS');\n\n    if (!$host || !$port || !$dbName || !$user || $password === false) {\n        die('Configuration de la base de données manquante.');\n    }\n\n    try {\n        $address = \"pgsql:host=$host;port=$port;dbname=$dbName\";\n        $pdo = new PDO($address, $user, $password);\n\n        // En cas d'erreur SQL, PDO lance une exception.\n        $pdo-\u003EsetAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);\n        // Chaque ligne est un tableau associatif : $row['title'].\n        $pdo-\u003EsetAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);\n\n        return $pdo;\n    } catch (PDOException $error) {\n        die('Erreur de connexion à la base de données.');\n    }\n}","use":[["database/crud.php",5,53,"$pdo = getDbConnection();"],["database/queries.php",2,104,"$pdo = getDbConnection();"]]},"tableIsAllowed":{"sig":"tableIsAllowed($table)","src":"function tableIsAllowed($table)\n{\n    $allowedTables = [\n        'users',\n        'destinations',\n        'excursions',\n        'excursion_destinations',\n        'reservations',\n    ];\n\n    return in_array($table, $allowedTables);\n}","use":[["database/crud.php",4,36,"if (!tableIsAllowed($table)) {"]]},"select":{"sig":"select($table, $conditions = [])","src":"function select($table, $conditions = [])\n{\n    if (!tableIsAllowed($table)) {\n        return [];\n    }\n\n    $sql = \"SELECT * FROM $table\";\n    $values = [];\n\n    if (!empty($conditions)) {\n        $whereParts = [];\n        foreach ($conditions as $column =\u003E $value) {\n            $whereParts[] = \"$column = ?\";\n            $values[] = $value;\n        }\n        // ['a = ?', 'b = ?'] devient 'a = ? AND b = ?'\n        $sql .= ' WHERE ' . implode(' AND ', $whereParts);\n    }\n\n    $pdo = getDbConnection();\n    $statement = $pdo-\u003Eprepare($sql);\n    $statement-\u003Eexecute($values);\n\n    return $statement-\u003EfetchAll();\n}","use":[["database/crud.php",1,63,"$rows = select($table, ['id' =\u003E $id]);"],["database/queries.php",2,76,"$rows = select('excursion_destinations', ['excursion_id' =\u003E $excursionId]);"]]},"findById":{"sig":"findById($table, $id)","src":"function findById($table, $id)\n{\n    $rows = select($table, ['id' =\u003E $id]);\n\n    if (empty($rows)) {\n        return null;\n    }\n\n    return $rows[0];\n}","use":[["pages/admin/destination-form.php",1,29,"$form = findById('destinations', $destinationId);"],["pages/member/excursion-form.php",1,45,"$excursion = findById('excursions', $excursionId);"],["pages/member/reservations.php",1,22,"$reservation = findById('reservations', (int) $reservationId);"]]},"create":{"sig":"create($table, $data)","src":"function create($table, $data)\n{\n    if (!tableIsAllowed($table) || empty($data)) {\n        return false;\n    }\n\n    $columns = [];\n    $placeholders = [];\n    $values = [];\n\n    foreach ($data as $column =\u003E $value) {\n        $columns[] = $column;\n        $placeholders[] = '?';\n        $values[] = $value;\n    }\n\n    $columnList = implode(', ', $columns);\n    $placeholderList = implode(', ', $placeholders);\n\n    // RETURNING * demande à PostgreSQL de renvoyer la ligne créée.\n    $sql = \"INSERT INTO $table ($columnList) VALUES ($placeholderList) RETURNING *\";\n\n    $pdo = getDbConnection();\n    $statement = $pdo-\u003Eprepare($sql);\n    $statement-\u003Eexecute($values);\n    $newRow = $statement-\u003Efetch();\n\n    // La table de liaison excursion_destinations n'a pas de colonne id.\n    if (!isset($newRow['id'])) {\n        return true;\n    }\n\n    return (int) $newRow['id'];\n}","use":[["database/auth.php",1,11,"return create('users', ["],["database/queries.php",3,92,"create('excursion_destinations', ["],["pages/admin/destination-form.php",1,60,"create('destinations', $form);"]]},"update":{"sig":"update($table, $data, $conditions)","src":"function update($table, $data, $conditions)\n{\n    // Sans condition, on modifierait toute la table : on refuse.\n    if (!tableIsAllowed($table) || empty($data) || empty($conditions)) {\n        return false;\n    }\n\n    $setParts = [];\n    $whereParts = [];\n    $values = [];\n\n    foreach ($data as $column =\u003E $value) {\n        $setParts[] = \"$column = ?\";\n        $values[] = $value;\n    }\n\n    foreach ($conditions as $column =\u003E $value) {\n        $whereParts[] = \"$column = ?\";\n        $values[] = $value;\n    }\n\n    $setSql = implode(', ', $setParts);\n    $whereSql = implode(' AND ', $whereParts);\n    $sql = \"UPDATE $table SET $setSql WHERE $whereSql\";\n\n    $pdo = getDbConnection();\n    $statement = $pdo-\u003Eprepare($sql);\n    $statement-\u003Eexecute($values);\n\n    // true si au moins une ligne a été modifiée.\n    return $statement-\u003ErowCount() \u003E 0;\n}","use":[["database/queries.php",1,109,"update('excursions', $data, ['id' =\u003E $excursionId, 'organizer_id' =\u003E $userId]);"],["pages/admin/destination-form.php",1,57,"update('destinations', $form, ['id' =\u003E $destinationId]);"],["pages/member/profile.php",1,57,"update('users', $userData, ['id' =\u003E $user['id']]);"],["pages/member/reservations.php",1,34,"update('reservations', ['status' =\u003E 'annulee'], ["]]},"delete":{"sig":"delete($table, $conditions)","src":"function delete($table, $conditions)\n{\n    // Sans condition, on viderait toute la table : on refuse.\n    if (!tableIsAllowed($table) || empty($conditions)) {\n        return false;\n    }\n\n    $whereParts = [];\n    $values = [];\n\n    foreach ($conditions as $column =\u003E $value) {\n        $whereParts[] = \"$column = ?\";\n        $values[] = $value;\n    }\n\n    $sql = \"DELETE FROM $table WHERE \" . implode(' AND ', $whereParts);\n\n    $pdo = getDbConnection();\n    $statement = $pdo-\u003Eprepare($sql);\n    $statement-\u003Eexecute($values);\n\n    return $statement-\u003ErowCount() \u003E 0;\n}","use":[["database/queries.php",1,89,"delete('excursion_destinations', ['excursion_id' =\u003E $excursionId]);"],["pages/admin/destinations.php",1,26,"$deleted = delete('destinations', ['id' =\u003E (int) $id]);"],["pages/member/excursion-delete.php",1,26,"$deleted = delete('excursions', ["],["pages/member/profile.php",1,29,"delete('users', ['id' =\u003E $user['id']]);"]]},"queryAll":{"sig":"queryAll($sql, $values = [])","src":"function queryAll($sql, $values = [])\n{\n    $pdo = getDbConnection();\n    $statement = $pdo-\u003Eprepare($sql);\n    $statement-\u003Eexecute($values);\n\n    return $statement-\u003EfetchAll();\n}","use":[["database/crud.php",1,184,"$rows = queryAll($sql, $values);"],["database/queries.php",7,58,"return queryAll($sql, $values);"]]},"queryOne":{"sig":"queryOne($sql, $values = [])","src":"function queryOne($sql, $values = [])\n{\n    $rows = queryAll($sql, $values);\n\n    if (empty($rows)) {\n        return null;\n    }\n\n    return $rows[0];\n}","use":[["database/auth.php",3,23,"return queryOne('SELECT * FROM users WHERE lower(email) = lower(?)', [$email]);"],["database/queries.php",4,64,"return queryOne($sql, [$id]);"]]},"registerUser":{"sig":"registerUser($displayName, $email, $password)","src":"function registerUser($displayName, $email, $password)\n{\n    return create('users', [\n        'display_name' =\u003E $displayName,\n        'email' =\u003E $email,\n        // On enregistre une empreinte (hash), jamais le mot de passe.\n        'password_hash' =\u003E password_hash($password, PASSWORD_DEFAULT),\n        'role' =\u003E 'member',\n    ]);\n}","use":[["auth/auth.php",1,66,"registerUser($data['display_name'], $data['email'], $data['password']);"]]},"getUserByEmail":{"sig":"getUserByEmail($email)","src":"function getUserByEmail($email)\n{\n    return queryOne('SELECT * FROM users WHERE lower(email) = lower(?)', [$email]);\n}","use":[["auth/auth.php",1,31,"$user = getUserByEmail($data['email']);"]]},"getUserById":{"sig":"getUserById($id)","src":"function getUserById($id)\n{\n    return queryOne(\n        'SELECT id, display_name, email, role, registered_at FROM users WHERE id = ?',\n        [$id]\n    );\n}","use":[["pages/member/profile.php",1,14,"$user = getUserById(currentUser()['id']);"]]},"emailExists":{"sig":"emailExists($email, $ignoredId = 0)","src":"function emailExists($email, $ignoredId = 0)\n{\n    $user = queryOne(\n        'SELECT id FROM users WHERE lower(email) = lower(?) AND id \u003C\u003E ?',\n        [$email, $ignoredId]\n    );\n\n    return $user !== null;\n}","use":[["auth/auth.php",1,55,"if (empty($errors['email']) && emailExists($data['email'])) {"],["pages/member/profile.php",1,42,"if (empty($errors['email']) && emailExists($form['email'], $user['id'])) {"]]},"excursionBaseQuery":{"sig":"excursionBaseQuery()","src":"function excursionBaseQuery()\n{\n    return \"\n        SELECT e.*,\n               u.display_name AS organizer_name,\n               -- Nombre de participants confirmés\n               (SELECT COALESCE(SUM(r.participants), 0)\n                  FROM reservations r\n                 WHERE r.excursion_id = e.id\n                   AND r.status = 'confirmee') AS registered,\n               -- Noms des destinations dans un seul texte : 'Imlil, Marrakech'\n               (SELECT STRING_AGG(d.name, ', ' ORDER BY d.name)\n                  FROM excursion_destinations ed\n                  JOIN destinations d ON d.id = ed.destination_id\n                 WHERE ed.excursion_id = e.id) AS destinations\n          FROM excursions e\n          JOIN users u ON u.id = e.organizer_id\n    \";\n}","use":[["database/queries.php",3,37,"$sql = excursionBaseQuery() . ' WHERE e.starts_at \u003E NOW()';"]]},"getPublicExcursions":{"sig":"getPublicExcursions($search = '', $difficulty = '', $destinationId = '')","src":"function getPublicExcursions($search = '', $difficulty = '', $destinationId = '')\n{\n    $sql = excursionBaseQuery() . ' WHERE e.starts_at \u003E NOW()';\n    $values = [];\n\n    if ($search !== '') {\n        // ILIKE cherche sans tenir compte des majuscules. % = n'importe quel texte.\n        $sql .= ' AND e.title ILIKE ?';\n        $values[] = '%' . $search . '%';\n    }\n\n    if ($difficulty !== '') {\n        $sql .= ' AND e.difficulty = ?';\n        $values[] = $difficulty;\n    }\n\n    if ($destinationId !== '') {\n        $sql .= ' AND e.id IN (SELECT excursion_id FROM excursion_destinations WHERE destination_id = ?)';\n        $values[] = $destinationId;\n    }\n\n    $sql .= ' ORDER BY e.starts_at';\n\n    return queryAll($sql, $values);\n}","use":[["public/index.php",1,25,"$excursions = getPublicExcursions($search, $difficulty, $destinationId);"]]},"getExcursionDetails":{"sig":"getExcursionDetails($id)","src":"function getExcursionDetails($id)\n{\n    $sql = excursionBaseQuery() . ' WHERE e.id = ?';\n    return queryOne($sql, [$id]);\n}","use":[["database/queries.php",1,199,"$details = getExcursionDetails($excursion['id']);"],["pages/member/excursion-form.php",1,91,"$details = getExcursionDetails($excursionId);"],["public/excursion.php",1,17,"$excursion = getExcursionDetails((int) $id);"]]},"getMemberExcursions":{"sig":"getMemberExcursions($userId)","src":"function getMemberExcursions($userId)\n{\n    $sql = excursionBaseQuery() . ' WHERE e.organizer_id = ? ORDER BY e.starts_at';\n    return queryAll($sql, [$userId]);\n}","use":[["pages/member/index.php",1,14,"$excursions = getMemberExcursions($user['id']);"]]},"getExcursionDestinationIds":{"sig":"getExcursionDestinationIds($excursionId)","src":"function getExcursionDestinationIds($excursionId)\n{\n    $rows = select('excursion_destinations', ['excursion_id' =\u003E $excursionId]);\n    $ids = [];\n\n    foreach ($rows as $row) {\n        $ids[] = (int) $row['destination_id'];\n    }\n\n    return $ids;\n}","use":[["pages/member/excursion-form.php",1,61,"$form['destination_ids'] = getExcursionDestinationIds($excursionId);"]]},"saveExcursionDestinations":{"sig":"saveExcursionDestinations($excursionId, $destinationIds)","src":"function saveExcursionDestinations($excursionId, $destinationIds)\n{\n    delete('excursion_destinations', ['excursion_id' =\u003E $excursionId]);\n\n    foreach ($destinationIds as $destinationId) {\n        create('excursion_destinations', [\n            'excursion_id' =\u003E $excursionId,\n            'destination_id' =\u003E $destinationId,\n        ]);\n    }\n}","use":[["database/queries.php",1,115,"saveExcursionDestinations($excursionId, $destinationIds);"]]},"saveExcursion":{"sig":"saveExcursion($excursionId, $userId, $data, $destinationIds)","src":"function saveExcursion($excursionId, $userId, $data, $destinationIds)\n{\n    // Transaction : tout est enregistré, ou rien ne l'est.\n    $pdo = getDbConnection();\n    $pdo-\u003EbeginTransaction();\n\n    try {\n        if ($excursionId \u003E 0) {\n            update('excursions', $data, ['id' =\u003E $excursionId, 'organizer_id' =\u003E $userId]);\n        } else {\n            $data['organizer_id'] = $userId;\n            $excursionId = create('excursions', $data);\n        }\n\n        saveExcursionDestinations($excursionId, $destinationIds);\n\n        $pdo-\u003Ecommit(); // On valide.\n        return true;\n    } catch (Exception $error) {\n        if ($pdo-\u003EinTransaction()) {\n            $pdo-\u003ErollBack(); // On annule tout.\n        }\n        return false;\n    }\n}","use":[["pages/member/excursion-form.php",1,131,"if (saveExcursion($excursionId, $user['id'], $excursionData, $form['destination_ids'])) {"]]},"getDestinations":{"sig":"getDestinations()","src":"function getDestinations()\n{\n    return queryAll('SELECT * FROM destinations ORDER BY name');\n}","use":[["pages/admin/destinations.php",1,36,"$destinations = getDestinations();"],["pages/member/excursion-form.php",1,17,"$destinations = getDestinations();"],["public/index.php",1,26,"$destinations = getDestinations();"]]},"destinationNameExists":{"sig":"destinationNameExists($name, $ignoredId = 0)","src":"function destinationNameExists($name, $ignoredId = 0)\n{\n    $destination = queryOne(\n        'SELECT id FROM destinations WHERE lower(btrim(name)) = lower(btrim(?)) AND id \u003C\u003E ?',\n        [$name, $ignoredId]\n    );\n\n    return $destination !== null;\n}","use":[["pages/admin/destination-form.php",1,50,"if (empty($errors['name']) && destinationNameExists($form['name'], $destinationId)) {"]]},"destinationIsLinked":{"sig":"destinationIsLinked($destinationId)","src":"function destinationIsLinked($destinationId)\n{\n    $links = select('excursion_destinations', ['destination_id' =\u003E $destinationId]);\n    return !empty($links);\n}","use":[["pages/admin/destinations.php",1,21,"if (destinationIsLinked((int) $id)) {"]]},"getMemberReservations":{"sig":"getMemberReservations($userId)","src":"function getMemberReservations($userId)\n{\n    return queryAll(\n        'SELECT r.id, r.participants, r.status, r.reserved_at,\n                e.id AS excursion_id, e.title, e.starts_at\n           FROM reservations r\n           JOIN excursions e ON e.id = r.excursion_id\n          WHERE r.user_id = ?\n          ORDER BY r.reserved_at DESC',\n        [$userId]\n    );\n}","use":[["pages/member/reservations.php",1,44,"$reservations = getMemberReservations($user['id']);"]]},"getActiveReservation":{"sig":"getActiveReservation($userId, $excursionId)","src":"function getActiveReservation($userId, $excursionId)\n{\n    return queryOne(\n        \"SELECT * FROM reservations\n          WHERE user_id = ?\n            AND excursion_id = ?\n            AND status IN ('en_attente', 'confirmee')\",\n        [$userId, $excursionId]\n    );\n}","use":[["database/queries.php",1,195,"if (getActiveReservation($userId, $excursion['id'])) {"],["public/excursion.php",1,33,"$alreadyBooked = getActiveReservation($user['id'], $excursion['id']);"]]},"checkReservation":{"sig":"checkReservation($userId, $excursion, $participants)","src":"function checkReservation($userId, $excursion, $participants)\n{\n    if (!$excursion) {\n        return 'Cette excursion est introuvable.';\n    }\n    if ($excursion['organizer_id'] == $userId) {\n        return 'Vous ne pouvez pas réserver votre propre excursion.';\n    }\n    if (strtotime($excursion['starts_at']) \u003C= time()) {\n        return 'Cette excursion a déjà commencé.';\n    }\n    if (getActiveReservation($userId, $excursion['id'])) {\n        return 'Vous avez déjà une réservation active pour cette excursion.';\n    }\n\n    $details = getExcursionDetails($excursion['id']);\n    $seatsLeft = $details['capacity'] - $details['registered'];\n    if ($participants \u003E $seatsLeft) {\n        return 'Il ne reste pas assez de places pour cette réservation.';\n    }\n\n    return '';\n}","use":[["database/queries.php",1,220,"$error = checkReservation($userId, $excursion, $participants);"]]},"createReservation":{"sig":"createReservation($userId, $excursionId, $participants)","src":"function createReservation($userId, $excursionId, $participants)\n{\n    $pdo = getDbConnection();\n    $pdo-\u003EbeginTransaction();\n\n    try {\n        // FOR UPDATE verrouille l'excursion : une autre réservation\n        // simultanée attend la fin de celle-ci.\n        $excursion = queryOne('SELECT * FROM excursions WHERE id = ? FOR UPDATE', [$excursionId]);\n\n        $error = checkReservation($userId, $excursion, $participants);\n        if ($error !== '') {\n            $pdo-\u003ErollBack();\n            return $error;\n        }\n\n        create('reservations', [\n            'user_id' =\u003E $userId,\n            'excursion_id' =\u003E $excursionId,\n            'participants' =\u003E $participants,\n            'status' =\u003E 'confirmee',\n        ]);\n\n        $pdo-\u003Ecommit();\n        return '';\n    } catch (Exception $exception) {\n        if ($pdo-\u003EinTransaction()) {\n            $pdo-\u003ErollBack();\n        }\n        return 'La réservation n\\'a pas pu être enregistrée.';\n    }\n}","use":[["pages/member/reserve.php",1,39,"$error = createReservation($user['id'], $excursionId, (int) $data['participants']);"]]},"statsDestinationsCount":{"sig":"statsDestinationsCount()","src":"function statsDestinationsCount()\n{\n    return queryAll(\n        'SELECT d.name, d.country, COUNT(ed.excursion_id) AS nb_excursions\n           FROM destinations d\n           LEFT JOIN excursion_destinations ed ON ed.destination_id = d.id\n          GROUP BY d.id, d.name, d.country\n          ORDER BY nb_excursions DESC, d.name'\n    );\n}","use":[["public/statistics.php",1,11,"$byDestination = statsDestinationsCount();"]]},"statsByCountry":{"sig":"statsByCountry()","src":"function statsByCountry()\n{\n    return queryAll(\n        \"SELECT country,\n                COUNT(*) AS nb_excursions,\n                ROUND(AVG(price), 2) AS prix_moyen\n           FROM (\n                -- DISTINCT : une excursion compte une seule fois par pays.\n                SELECT DISTINCT d.country, e.id, e.price\n                  FROM destinations d\n                  JOIN excursion_destinations ed ON ed.destination_id = d.id\n                  JOIN excursions e ON e.id = ed.excursion_id\n           ) AS excursions_par_pays\n          GROUP BY country\n          ORDER BY country\"\n    );\n}","use":[["public/statistics.php",1,12,"$byCountry = statsByCountry();"]]},"statsPopularDestinations":{"sig":"statsPopularDestinations()","src":"function statsPopularDestinations()\n{\n    return queryAll(\n        'SELECT d.name, d.country, COUNT(ed.excursion_id) AS nb_excursions\n           FROM destinations d\n           JOIN excursion_destinations ed ON ed.destination_id = d.id\n          GROUP BY d.id, d.name, d.country\n         HAVING COUNT(ed.excursion_id) \u003E= 3\n          ORDER BY nb_excursions DESC, d.name'\n    );\n}","use":[["public/statistics.php",1,13,"$popular = statsPopularDestinations();"]]}};
+const DATA = {"u":[{"id":1,"display_name":"Nora El Fassi","email":"nora@tripmate.test","role":"admin"},{"id":2,"display_name":"Salma Amrani","email":"salma@tripmate.test","role":"member"},{"id":3,"display_name":"Youssef Bennis","email":"youssef@tripmate.test","role":"member"},{"id":4,"display_name":"Lina Idrissi","email":"lina@tripmate.test","role":"member"},{"id":5,"display_name":"Amine Alaoui","email":"amine@tripmate.test","role":"member"},{"id":6,"display_name":"Hana Mansouri","email":"hana@tripmate.test","role":"member"},{"id":7,"display_name":"Omar Naji","email":"omar@tripmate.test","role":"member"}],"d":[{"id":1,"name":"Marrakech","country":"Maroc"},{"id":2,"name":"Chefchaouen","country":"Maroc"},{"id":3,"name":"Merzouga","country":"Maroc"},{"id":4,"name":"Essaouira","country":"Maroc"},{"id":5,"name":"Fès","country":"Maroc"},{"id":6,"name":"Imlil","country":"Maroc"},{"id":7,"name":"Agadir","country":"Maroc"},{"id":8,"name":"Lisbonne","country":"Portugal"},{"id":9,"name":"Barcelone","country":"Espagne"},{"id":10,"name":"Dakhla","country":"Maroc"},{"id":11,"name":"Tanger","country":"Maroc"},{"id":12,"name":"Ouarzazate","country":"Maroc"}],"e":[{"id":1,"title":"Randonnée dans l'Atlas","starts_at":"2027-01-02 07:30:00+00","capacity":12,"price":"180.00","difficulty":"difficile","organizer_id":2,"image_path":"/public/images/excursions/atlas-hike.jpg","organizer_name":"Salma Amrani","registered":3,"destinations":"Imlil, Marrakech"},{"id":2,"title":"Médina de Marrakech","starts_at":"2027-01-03 09:00:00+00","capacity":16,"price":"90.00","difficulty":"facile","organizer_id":2,"image_path":"/public/images/excursions/marrakech-medina.jpg","organizer_name":"Salma Amrani","registered":3,"destinations":"Marrakech"},{"id":3,"title":"Coucher de soleil à Essaouira","starts_at":"2027-01-04 16:00:00+00","capacity":14,"price":"70.00","difficulty":"facile","organizer_id":2,"image_path":"/public/images/excursions/essaouira-sunset.jpg","organizer_name":"Salma Amrani","registered":2,"destinations":"Essaouira"},{"id":4,"title":"Dunes de Merzouga","starts_at":"2027-01-06 08:00:00+00","capacity":10,"price":"420.00","difficulty":"intermediaire","organizer_id":3,"image_path":"/public/images/excursions/merzouga-dunes.jpg","organizer_name":"Youssef Bennis","registered":3,"destinations":"Merzouga, Ouarzazate"},{"id":5,"title":"Chefchaouen la bleue","starts_at":"2027-01-07 10:00:00+00","capacity":15,"price":"110.00","difficulty":"facile","organizer_id":3,"image_path":"/public/images/excursions/chefchaouen.jpg","organizer_name":"Youssef Bennis","registered":3,"destinations":"Chefchaouen"},{"id":6,"title":"Fès culturelle","starts_at":"2027-01-09 09:30:00+00","capacity":12,"price":"130.00","difficulty":"intermediaire","organizer_id":3,"image_path":"/public/images/excursions/fes-medina.jpg","organizer_name":"Youssef Bennis","registered":1,"destinations":"Fès"},{"id":7,"title":"Plage et corniche d'Agadir","starts_at":"2027-01-05 10:00:00+00","capacity":20,"price":"0.00","difficulty":"facile","organizer_id":4,"image_path":"/public/images/excursions/agadir-beach.jpg","organizer_name":"Lina Idrissi","registered":6,"destinations":"Agadir"},{"id":8,"title":"Surf débutant à Agadir","starts_at":"2027-01-08 08:30:00+00","capacity":8,"price":"250.00","difficulty":"intermediaire","organizer_id":4,"image_path":"/public/images/excursions/agadir-surf.jpg","organizer_name":"Lina Idrissi","registered":2,"destinations":"Agadir"},{"id":9,"title":"Week-end à Lisbonne","starts_at":"2027-01-16 09:00:00+00","capacity":12,"price":"890.00","difficulty":"facile","organizer_id":4,"image_path":"/public/images/excursions/lisbon.jpg","organizer_name":"Lina Idrissi","registered":1,"destinations":"Lisbonne"},{"id":10,"title":"Barcelone moderniste","starts_at":"2027-01-18 10:00:00+00","capacity":14,"price":"760.00","difficulty":"facile","organizer_id":5,"image_path":"/public/images/excursions/barcelona.jpg","organizer_name":"Amine Alaoui","registered":2,"destinations":"Barcelone"},{"id":11,"title":"Tanger et le détroit","starts_at":"2027-01-11 09:00:00+00","capacity":16,"price":"140.00","difficulty":"intermediaire","organizer_id":5,"image_path":"/public/images/excursions/tanger.jpg","organizer_name":"Amine Alaoui","registered":2,"destinations":"Tanger"},{"id":12,"title":"Nuit sous les étoiles","starts_at":"2027-01-13 15:00:00+00","capacity":8,"price":"380.00","difficulty":"intermediaire","organizer_id":5,"image_path":"/public/images/excursions/desert-night.jpg","organizer_name":"Amine Alaoui","registered":0,"destinations":"Merzouga"},{"id":13,"title":"Ascension vers le Toubkal","starts_at":"2027-01-19 06:30:00+00","capacity":6,"price":"320.00","difficulty":"difficile","organizer_id":2,"image_path":"/public/images/excursions/toubkal-trek.jpg","organizer_name":"Salma Amrani","registered":6,"destinations":"Imlil, Marrakech"}],"l":[{"excursion_id":1,"destination_id":1},{"excursion_id":1,"destination_id":6},{"excursion_id":2,"destination_id":1},{"excursion_id":3,"destination_id":4},{"excursion_id":4,"destination_id":3},{"excursion_id":4,"destination_id":12},{"excursion_id":5,"destination_id":2},{"excursion_id":6,"destination_id":5},{"excursion_id":7,"destination_id":7},{"excursion_id":8,"destination_id":7},{"excursion_id":9,"destination_id":8},{"excursion_id":10,"destination_id":9},{"excursion_id":11,"destination_id":11},{"excursion_id":12,"destination_id":3},{"excursion_id":13,"destination_id":1},{"excursion_id":13,"destination_id":6}],"r":[{"id":1,"user_id":3,"excursion_id":1,"participants":2,"status":"confirmee"},{"id":2,"user_id":4,"excursion_id":1,"participants":1,"status":"confirmee"},{"id":3,"user_id":6,"excursion_id":2,"participants":3,"status":"confirmee"},{"id":4,"user_id":7,"excursion_id":2,"participants":2,"status":"en_attente"},{"id":5,"user_id":3,"excursion_id":3,"participants":2,"status":"confirmee"},{"id":6,"user_id":4,"excursion_id":3,"participants":1,"status":"annulee"},{"id":7,"user_id":2,"excursion_id":4,"participants":2,"status":"confirmee"},{"id":8,"user_id":6,"excursion_id":4,"participants":1,"status":"confirmee"},{"id":9,"user_id":4,"excursion_id":5,"participants":2,"status":"confirmee"},{"id":10,"user_id":7,"excursion_id":5,"participants":1,"status":"confirmee"},{"id":11,"user_id":2,"excursion_id":6,"participants":1,"status":"confirmee"},{"id":12,"user_id":6,"excursion_id":7,"participants":4,"status":"confirmee"},{"id":13,"user_id":3,"excursion_id":7,"participants":2,"status":"confirmee"},{"id":14,"user_id":5,"excursion_id":8,"participants":2,"status":"confirmee"},{"id":15,"user_id":7,"excursion_id":9,"participants":1,"status":"confirmee"},{"id":16,"user_id":2,"excursion_id":10,"participants":2,"status":"confirmee"},{"id":17,"user_id":6,"excursion_id":11,"participants":2,"status":"confirmee"},{"id":18,"user_id":3,"excursion_id":13,"participants":2,"status":"confirmee"},{"id":19,"user_id":4,"excursion_id":13,"participants":2,"status":"confirmee"},{"id":20,"user_id":6,"excursion_id":13,"participants":2,"status":"confirmee"}],"s":[{"name":"Marrakech","country":"Maroc","nb_excursions":3},{"name":"Agadir","country":"Maroc","nb_excursions":2},{"name":"Imlil","country":"Maroc","nb_excursions":2},{"name":"Merzouga","country":"Maroc","nb_excursions":2},{"name":"Barcelone","country":"Espagne","nb_excursions":1},{"name":"Chefchaouen","country":"Maroc","nb_excursions":1},{"name":"Essaouira","country":"Maroc","nb_excursions":1},{"name":"Fès","country":"Maroc","nb_excursions":1},{"name":"Lisbonne","country":"Portugal","nb_excursions":1},{"name":"Ouarzazate","country":"Maroc","nb_excursions":1},{"name":"Tanger","country":"Maroc","nb_excursions":1},{"name":"Dakhla","country":"Maroc","nb_excursions":0}]};
+/* ---------- Données d'exemple (issues de init.sql) ---------- */
+const USERS = DATA.u, DEST = DATA.d, RES = DATA.r;
+const EXC = DATA.e.map(e => ({id:e.id, title:e.title, difficulty:e.difficulty, org:e.organizer_id, cap:e.capacity,
+  price:+e.price, reg:e.registered, start:e.starts_at, img:e.image_path, oname:e.organizer_name, dnames:e.destinations,
+  dest:DATA.l.filter(l => l.excursion_id === e.id).map(l => l.destination_id)}));
+const byId = (list, id) => list.find(x => x.id == id);
+
+/* ---------- Outils ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+const B = b => 'bool(' + (!!b) + ')';
+function P(v, ind='') {
+  if (v === null || v === undefined) return 'NULL';
+  if (typeof v === 'string') return "'" + v.replace(/'/g, "\\'") + "'";
+  if (typeof v !== 'object') return String(v);
+  const arr = Array.isArray(v), keys = Object.keys(v);
+  if (!keys.length) return '[]';
+  const flat = arr && v.every(x => typeof x === 'number');
+  if (flat) return '[' + v.join(', ') + ']';
+  const n = ind + '    ';
+  return '[\n' + keys.map(k => n + (arr ? k : "'" + k + "'") + ' => ' + P(v[k], n)).join(',\n') + '\n' + ind + ']';
+}
+const bytes = s => new TextEncoder().encode(s).length;
+const isId = s => /^\d{1,9}$/.test(s);
+const isPos = s => isId(s) && +s > 0;
+const isNum = s => /^\s*[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?\s*$/i.test(s);
+const vEmail = e => /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(e) ? '' : 'Adresse e-mail invalide.';
+const vPass = p => bytes(p) < 8 ? 'Le mot de passe doit contenir au moins 8 caractères.' : '';
+function vLogin(d){const e={};if(vEmail(d.email))e.email=vEmail(d.email);if(d.password==='')e.password='Le mot de passe est obligatoire.';return e;}
+function vRegister(d){const e=vLogin(d);
+  if(d.display_name==='')e.display_name='Le nom affiché est obligatoire.';else if(bytes(d.display_name)>100)e.display_name='Le nom affiché est trop long.';
+  if(vPass(d.password))e.password=vPass(d.password);
+  if(d.password!==d.confirmation)e.confirmation='Les mots de passe ne correspondent pas.';return e;}
+function vExc(d){const e={};if(d.title==='')e.title='Le titre est obligatoire.';
+  const t=Date.parse(d.starts_at.replace(' ','T'));
+  if(isNaN(t))e.starts_at="La date et l'heure de départ sont obligatoires.";
+  else if(d.chk==='oui'&&t<=Date.now())e.starts_at="La date de l'excursion doit être dans le futur.";
+  if(!isPos(d.capacity))e.capacity='Le nombre de places doit être un entier strictement positif.';
+  if(!isNum(d.price)||+d.price<0)e.price='Le prix ne peut pas être négatif.';
+  if(!['facile','intermediaire','difficile'].includes(d.difficulty))e.difficulty='Choisissez un niveau de difficulté.';
+  if(d.dest==='non')e.destination_ids='Choisissez au moins une destination.';return e;}
+
+/* Coloration syntaxique */
+const KW = /\b(function|return|if|else|elseif|foreach|as|endforeach|endif|try|catch|throw|new|require|require_once|echo|true|false|null|static|SELECT|FROM|WHERE|AND|OR|JOIN|LEFT|ON|AS|INSERT|INTO|VALUES|UPDATE|SET|DELETE|GROUP|BY|HAVING|ORDER|DESC|CREATE|TABLE|TRIGGER|INDEX|UNIQUE|CONSTRAINT|REFERENCES|CASCADE|RESTRICT|PRIMARY|KEY|NOT|NULL|CHECK|INTEGER|BEFORE|FOR|EACH|ROW|EXECUTE|FUNCTION|OF|IN|RETURNING|DISTINCT|LIMIT|IS|ILIKE|BEGIN|COMMIT|ROLLBACK)\b/;
+const TOK = new RegExp(String.raw`(\/\/[^\n]*|-- [^\n]*|<!--[\s\S]*?-->)|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|(\$\w+)|` + KW.source + String.raw`|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]\w*)(?=\()`, 'g');
+function hl(code) {
+  let out = '', last = 0, m;
+  const cls = ['c','s','v','k','n','f'];
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(code))) {
+    const i = m.slice(1).findIndex(x => x !== undefined);
+    out += esc(code.slice(last, m.index)) + `<span class="${cls[i]}">${esc(m[0])}</span>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(code.slice(last));
+}
+const pre = (c, w) => `<pre${w ? ' class="wrap"' : ''}><code>${hl(c)}</code></pre>`;
+const codebox = (c, out) => `<div class="codebox${out ? ' hasout' : ''}">${pre(c)}<button class="copy" type="button">Copier</button></div>` + (out ? `<div class="out">${esc(out)}</div>` : '');
+const field = (k, label, val) => `<label>${esc(label)}` + (Array.isArray(val)
+  ? `<select data-k="${k}">${val.map(o => `<option value="${esc(o)}">${esc(o === '' ? '(toutes)' : o)}</option>`).join('')}</select>`
+  : `<input type="text" data-k="${k}" value="${esc(val)}">`) + '</label>';
+const vals = el => Object.fromEntries($$('[data-k]', el).map(i => [i.dataset.k, i.type === 'checkbox' ? i.checked : i.value]));
+const table = (head, rows, cls=()=>'') => `<div class="tbl"><table><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr>` +
+  (rows.length ? rows.map((r, i) => `<tr class="${cls(r, i)}">${r.map(c => `<td>${c === null ? '<i>NULL</i>' : esc(c)}</td>`).join('')}</tr>`).join('')
+  : `<tr><td colspan="${head.length}"><i>Aucune ligne</i></td></tr>`) + '</table></div>';
+const seg = (opts, cur=0) => `<div class="seg">${opts.map((o, i) => `<button type="button" data-i="${i}" class="${i === cur ? 'on' : ''}">${esc(o)}</button>`).join('')}</div>`;
+function onSeg(el, fn, sel='.seg') {
+  const box = $(sel, el);
+  box.onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('button', box).forEach(x => x.classList.toggle('on', x === b)); fn(+b.dataset.i); };
+}
+const onInput = (el, fn) => { const go = () => fn(vals(el)); el.addEventListener('input', go); go(); };
+const seats = (list) => `<div class="seats">${list.map(c => `<i class="${c}"></i>`).join('')}</div>`;
+const fakeHash = s => { let h = 2166136261, o = ''; const a = './ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  for (let i = 0; i < 53; i++) { h ^= s.charCodeAt(i % (s.length || 1)) || 7; h = Math.imul(h + i, 16777619); o += a[(h >>> 7) % 64]; } return '$2y$10$' + o; };
+const rid = () => Math.random().toString(36).slice(2, 10);
+
+/* ---------- Démonstrations ---------- */
+const DEMOS = {
+loop(el) {
+  let items = ['Atlas', 'Merzouga'];
+  el.innerHTML = `<div class="row"><label>Nouvelle excursion<input type="text" value="Toubkal"></label><button class="btn">Ajouter</button><button class="btn ghost">Vider</button></div><div class="cols"><div class="a"></div><div class="live"></div></div>`;
+  const draw = () => {
+    const html = items.length ? items.map(t => `<li>${esc(t)}</li>`).join('\n') : '<p>Aucune excursion.</p>';
+    $('.a', el).innerHTML = pre(`<?php if (empty($items)): ?>\n  <p>Aucune excursion.</p>\n<?php else: foreach ($items as $t): ?>\n  <li><?= escapeHtml($t) ?></li>\n<?php endforeach; endif; ?>`) + `<div class="out" style="margin-top:0">${esc(html)}</div>`;
+    $('.live', el).innerHTML = '<b>Aperçu</b>' + (items.length ? `<ul>${html}</ul>` : html);
+  };
+  $('.btn', el).onclick = () => { const t = $('input', el).value.trim(); if (t && items.length < 8) items.push(t); draw(); };
+  $('.ghost', el).onclick = () => { items = []; draw(); }; draw();
+},
+http(el) {
+  let m = 0;
+  el.innerHTML = seg(['GET', 'POST']) + `<div class="row">${field('n', 'Attribut name', 'q')}${field('v', 'Valeur saisie', 'atlas')}</div><div class="live"></div>`;
+  const draw = () => { const v = vals(el), q = encodeURIComponent(v.n) + '=' + encodeURIComponent(v.v);
+    $('.live', el).innerHTML = pre(m === 0 ? `GET /index.php${v.n ? '?' + q : ''}\n\n// En PHP\n$_GET = ${P(v.n ? {[v.n]:v.v} : [])}` : `POST /index.php\n\n${v.n ? q : ''}\n\n// En PHP\n$_POST = ${P(v.n ? {[v.n]:v.v} : [])}`, true) +
+      `<p style="margin:10px 0 0">${!v.n ? '<span class="bad">Sans attribut name, le navigateur n’envoie rien.</span>' : m === 0 ? 'Visible dans l’URL : le lien se partage.' : 'Envoyée dans le corps de la requête.'}</p>`; };
+  onSeg(el, i => { m = i; draw(); }); onInput(el, draw);
+},
+session(el) {
+  let s = {}, id = rid(), page = 'Accueil';
+  el.innerHTML = `<div class="row"><button class="btn" data-a="in">Se connecter</button><button class="btn ghost" data-a="go">Changer de page</button><button class="btn warn" data-a="out">Se déconnecter</button></div><div class="cols"><div><h3>Navigateur</h3><div class="live a"></div></div><div><h3>Serveur : $_SESSION</h3><div class="b"></div></div></div>`;
+  const draw = () => { $('.a', el).innerHTML = `Page : <b>${page}</b><br>${s.user ? '<span class="ok">Bonjour Salma</span>' : 'Visiteur anonyme'}<br><small>Cookie PHPSESSID = <code>${id}</code></small>`; $('.b', el).innerHTML = pre(P(s)); };
+  $('.row', el).onclick = e => { const a = e.target.dataset.a; if (!a) return;
+    if (a === 'in') { id = rid(); s.user = {id:2, display_name:'Salma Amrani', role:'member'}; }
+    if (a === 'go') { page = page === 'Accueil' ? 'Statistiques' : 'Accueil'; s.pages_vues = (s.pages_vues || 0) + 1; }
+    if (a === 'out') { s = {}; id = rid(); page = 'Accueil'; } draw(); };
+  draw();
+},
+flash(el) {
+  el.innerHTML = `<div class="row"><label>Message<input type="text" value="Réservation confirmée."></label><button class="btn">Valider et rediriger</button><button class="btn ghost">Actualiser (F5)</button></div><div class="mock"></div><div class="a" style="margin-top:12px"></div>`;
+  const draw = (page, msg, log) => { $('.mock', el).innerHTML = `<div class="h">TripMate. · ${page}</div>${msg ? `<div class="flash">${esc(msg)}</div>` : ''}<div style="min-height:60px">${msg ? 'Actualise maintenant.' : ''}</div>`; $('.a', el).innerHTML = pre(log, true); };
+  $('.btn', el).onclick = () => { const m = $('input', el).value || 'OK'; draw('reservations.php', m, `setFlash('success', ${P(m)});\nredirect('reservations.php');\n// Page suivante\ngetFlash('success'); // ${P(m)}, puis effacé`); };
+  $('.ghost', el).onclick = () => draw('reservations.php', '', "getFlash('success'); // NULL");
+  draw('excursion.php', '', '// $_SESSION est vide');
+},
+hash(el) {
+  let stored = null, secret = null;
+  el.innerHTML = `<div class="row"><label>Mot de passe à l’inscription<input type="text" id="p1" value="monSecret123"></label><button class="btn">password_hash()</button></div><div class="a"></div><div class="row" style="margin-top:14px"><label>Mot de passe à la connexion<input type="text" id="p2" value="monSecret123"></label><button class="btn ghost">password_verify()</button></div><div class="live">Crée un hash (deux fois pour voir qu’il change).</div>`;
+  $('.btn', el).onclick = () => { secret = $('#p1', el).value; stored = fakeHash(rid() + secret); $('.a', el).innerHTML = pre('// Enregistré en base (simulation)\n' + stored, true); };
+  $('.ghost', el).onclick = () => { if (!stored) return; const ok = $('#p2', el).value === secret; $('.live', el).innerHTML = `<span class="${ok ? 'ok' : 'bad'}">${B(ok)} — ${ok ? 'connexion acceptée' : 'E-mail ou mot de passe incorrect.'}</span>`; };
+},
+xss(el) {
+  el.innerHTML = `<div class="row">${field('t', 'Titre saisi', '<b style="color:red">Atlas</b> & dunes')}</div><div class="cols"><div><h3 class="bad">Sans escapeHtml()</h3><iframe sandbox title="Aperçu non protégé" style="width:100%;height:90px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe></div><div><h3 class="ok">Avec escapeHtml()</h3><div class="live"></div></div></div><div class="a" style="margin-top:12px"></div>`;
+  onInput(el, v => { $('iframe', el).srcdoc = '<body style="font-family:sans-serif">' + v.t; $('.live', el).textContent = v.t; $('.a', el).innerHTML = pre('// HTML envoyé au navigateur\n' + esc(v.t), true); });
+},
+upload(el) {
+  const samples = [['montagne.jpg','image/jpeg',350000,'atlas-hike.jpg'],['plan.pdf','application/pdf',120000],['geant.png','image/png',5000000],['piege.jpg','text/plain',2000]];
+  el.innerHTML = seg(samples.map(s => s[0]), -1) + `<div class="row"><label>Ou un fichier local<input type="file"></label></div><div class="live">Choisis un fichier.</div>`;
+  const run = (name, type, size, src) => {
+    const ext = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[type] || '';
+    const err = size > 2097152 ? "L'image ne doit pas dépasser 2 Mo." : ext ? '' : 'Choisissez une image JPG, PNG ou WEBP.';
+    let log = `$_FILES['image'] = ${P({name, tmp_name:'/tmp/phpA1b2', size, error:0})}\n\n// Type réel : ${type || 'inconnu'}\nvalidateImage($image); // ${P(err)}`;
+    if (!err) { const p = `/public/images/excursions/excursion-${Date.now().toString(16)}.${ext}`; log += `\nsaveExcursionImage($image);\n// En base, image_path =\n${P(p)}`; }
+    $('.live', el).innerHTML = pre(log, true) + `<p style="margin:10px 0 0" class="${err ? 'bad' : 'ok'}">${err ? '✗ ' + esc(err) : '✓ Image acceptée'}</p>` + (!err && src ? `<img alt="Aperçu" src="${esc(src)}" onerror="this.remove()" style="max-width:260px;width:100%;border-radius:10px;margin-top:10px">` : '');
+  };
+  onSeg(el, i => { const s = samples[i]; run(s[0], s[1], s[2], s[3] && '../public/images/excursions/' + s[3]); });
+  $('input', el).onchange = async e => { const f = e.target.files[0]; if (!f) return;
+    const b = new Uint8Array(await f.slice(0, 12).arrayBuffer()), t = String.fromCharCode(...b);
+    const type = b[0] === 0xFF && b[1] === 0xD8 ? 'image/jpeg' : t.slice(1, 4) === 'PNG' ? 'image/png' : t.slice(0, 4) === 'RIFF' && t.slice(8, 12) === 'WEBP' ? 'image/webp' : '';
+    run(f.name, type, f.size, URL.createObjectURL(f)); };
+},
+trycatch(el) {
+  el.innerHTML = `<div class="row"><label class="check"><input type="checkbox" data-k="err">Provoquer une erreur à l’étape 2</label></div><div class="lines"></div>`;
+  const L = ['try {', "    echo 'Étape 1';", "    create('destinations', $form); // Étape 2", "    echo 'Étape 3';", '} catch (Exception $error) {', "    echo 'Enregistrement impossible';", '}', "echo 'Fin';"];
+  const draw = path => { $('.lines', el).innerHTML = L.map((l, i) => `<div class="${path.includes(i) ? 'on' : ''}" style="${path.includes(i) ? '' : 'opacity:.4'}">${hl(l)}</div>`).join(''); };
+  onInput(el, v => draw(v.err ? [0,1,2,4,5,6,7] : [0,1,2,3,7]));
+},
+sql(el) {
+  el.innerHTML = `<div class="row">${field('e', 'E-mail saisi', "' OR '1'='1")}</div><div class="cols"><div><h3 class="bad">Concaténation (dangereux)</h3><div class="a"></div></div><div><h3 class="ok">Requête préparée</h3><div class="b"></div></div></div>`;
+  onInput(el, v => {
+    const inj = /'\s*or\s+'?(\w+)'?\s*=\s*'?\1'?/i.test(v.e), broken = !inj && v.e.includes("'");
+    const safe = USERS.filter(u => u.email === v.e), show = r => table(['id','email'], r.map(u => [u.id, u.email]));
+    $('.a', el).innerHTML = pre(`SELECT * FROM users WHERE email = '${v.e}'`, true) + (broken ? '<p class="bad">Erreur de syntaxe SQL</p>' : (inj ? '<p class="bad">Condition toujours vraie : toute la table fuit.</p>' : '') + show(inj ? USERS : safe));
+    $('.b', el).innerHTML = pre(`SELECT * FROM users WHERE email = ?\n// ? = ${P(v.e)}`, true) + '<p class="ok">La saisie reste une valeur.</p>' + show(safe);
+  });
+},
+crud(el) {
+  let rows = DEST.slice(7, 10).map(d => ({id:d.id, name:d.name})), next = 13, sel = 8;
+  el.innerHTML = `<div class="row"><label>name<input type="text" value="Rabat"></label><button class="btn" data-a="c">create</button><button class="btn ghost" data-a="r">findById</button><button class="btn ghost" data-a="u">update</button><button class="btn warn" data-a="d">delete</button></div><p><small>Clique sur une ligne pour la sélectionner.</small></p><div class="t"></div><div class="a"></div>`;
+  const draw = (php, sql, out) => { $('.t', el).innerHTML = table(['id','name'], rows.map(r => [r.id, r.name]), r => r[0] === sel ? 'hl' : ''); $$('.t tr', el).slice(1).forEach((tr, i) => { tr.style.cursor = 'pointer'; tr.onclick = () => { if (rows[i]) { sel = rows[i].id; draw(php, sql, out); } }; });
+    $('.a', el).innerHTML = codebox(php + '\n// ' + sql, out); };
+  $('.row', el).onclick = e => { const a = e.target.dataset.a; if (!a) return; const n = $('input', el).value.trim() || 'Sans nom', r = byId(rows, sel), c = `['id' => ${sel}]`, d = `['name' => ${P(n)}]`;
+    if (a === 'c') { sel = next++; rows.push({id:sel, name:n}); draw(`create('destinations', ${d});`, 'INSERT INTO destinations (name) VALUES (?) RETURNING *', String(sel)); }
+    if (a === 'r') draw(`findById('destinations', ${sel});`, 'SELECT * FROM destinations WHERE id = ?', P(r || null));
+    if (a === 'u') { if (r) r.name = n; draw(`update('destinations', ${d}, ${c});`, 'UPDATE destinations SET name = ? WHERE id = ?', B(r)); }
+    if (a === 'd') { rows = rows.filter(x => x !== r); draw(`delete('destinations', ${c});`, 'DELETE FROM destinations WHERE id = ?', B(r)); } };
+  draw("select('destinations');", 'SELECT * FROM destinations', '3 lignes');
+},
+relations(el) {
+  let ex = [1,2,13].map(i => ({...byId(EXC, i)})), ds = [1,6,10].map(i => byId(DEST, i)), pick = ['e', 1], msg = 'Clique sur une excursion ou une destination.';
+  const draw = () => {
+    const links = ex.flatMap(e => e.dest.map(d => [e.id, d]));
+    const hit = l => pick[0] === 'e' ? l[0] === pick[1] : l[1] === pick[1];
+    const on = links.filter(hit);
+    $('.t', el).innerHTML = `<div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))"><div class="E"><h3>excursions</h3>${table(['id','title'], ex.map(e => [e.id, e.title]), r => on.some(l => l[0] === r[0]) || (pick[0] === 'e' && pick[1] === r[0]) ? 'hl' : '')}</div><div><h3>excursion_destinations</h3>${table(['exc_id','dest_id'], links, l => hit(l) ? 'hl' : 'dim')}</div><div class="D"><h3>destinations</h3>${table(['id','name'], ds.map(d => [d.id, d.name]), r => on.some(l => l[1] === r[0]) || (pick[0] === 'd' && pick[1] === r[0]) ? 'hl' : '')}</div></div>`;
+    $('.live', el).innerHTML = msg;
+  };
+  el.innerHTML = `<div class="t"></div><div class="row"><button class="btn warn">Supprimer la sélection</button><button class="btn ghost">Réinitialiser</button></div><div class="live"></div>`;
+  $('.t', el).onclick = e => { const tr = e.target.closest('tr'); if (!tr || !tr.cells[1] || tr.cells[0].tagName === 'TH') return; const id = +tr.cells[0].textContent;
+    if (tr.closest('.E')) { pick = ['e', id]; msg = `L’excursion ${id} visite ${byId(ex, id).dest.length} destination(s).`; }
+    if (tr.closest('.D')) { pick = ['d', id]; msg = `La destination ${id} est utilisée par ${ex.filter(e => e.dest.includes(id)).length} excursion(s).`; } draw(); };
+  $('.warn', el).onclick = () => { const [k, id] = pick;
+    if (k === 'e') { ex = ex.filter(e => e.id !== id); msg = '<span class="ok">ON DELETE CASCADE</span> : l’excursion et ses liens ont disparu. Les destinations restent.'; }
+    else if (ex.some(e => e.dest.includes(id))) msg = '<span class="bad">ON DELETE RESTRICT</span> : suppression refusée, cette destination est encore utilisée.';
+    else { ds = ds.filter(d => d.id !== id); msg = '<span class="ok">Supprimée</span> : aucun lien ne la retenait.'; } draw(); };
+  $('.ghost', el).onclick = () => DEMOS.relations(el); draw();
+},
+join(el) {
+  const ds = [1,8,10].map(i => byId(DEST, i)), links = [[1,1],[2,1],[9,8]];
+  el.innerHTML = seg(['INNER JOIN', 'LEFT JOIN']) + '<div class="cols">' + `<div><h3>destinations d</h3>${table(['id','name'], ds.map(d => [d.id, d.name]))}</div><div><h3>excursion_destinations ed</h3>${table(['excursion_id','destination_id'], links)}</div></div><div class="a"></div>`;
+  const draw = left => { const rows = ds.flatMap(d => { const m = links.filter(l => l[1] === d.id); return m.length ? m.map(l => [d.name, l[0]]) : left ? [[d.name, null]] : []; });
+    $('.a', el).innerHTML = pre(`SELECT d.name, ed.excursion_id\nFROM destinations d\n${left ? 'LEFT ' : ''}JOIN excursion_destinations ed ON ed.destination_id = d.id;`) + table(['name','excursion_id'], rows, r => r[1] === null ? 'hl' : ''); };
+  onSeg(el, draw); draw(0);
+},
+agg(el) {
+  el.innerHTML = `<div class="row">${field('c', 'WHERE d.country =', ['','Maroc','Espagne','Portugal']).replace('(toutes)','(tous)')}<label>HAVING COUNT(...) >= <b></b><input type="range" min="0" max="3" value="0" data-k="h"></label></div><div class="a"></div>`;
+  onInput(el, v => { const h = +v.h; $('b', el).textContent = h;
+    const rows = DATA.s.filter(d => (!v.c || d.country === v.c) && d.nb_excursions >= h).map(d => [d.name, d.country, d.nb_excursions]);
+    $('.a', el).innerHTML = pre(`SELECT d.name, d.country, COUNT(ed.excursion_id) AS nb_excursions\nFROM destinations d\nLEFT JOIN excursion_destinations ed ON ed.destination_id = d.id\n${v.c ? `WHERE d.country = '${v.c}'\n` : ''}GROUP BY d.id, d.name, d.country\n${h ? `HAVING COUNT(ed.excursion_id) >= ${h}\n` : ''}ORDER BY nb_excursions DESC, d.name;`) + table(['name','country','nb_excursions'], rows); });
+},
+race(el) {
+  el.innerHTML = `<p>Il reste <b>1 place</b>. Omar et Hana cliquent sur « Réserver » au même instant.</p>` + seg(['Sans verrou', 'Avec FOR UPDATE'], 1) + '<div class="live"></div>';
+  const draw = lock => { $('.live', el).innerHTML = pre(lock ? "Omar : SELECT ... FOR UPDATE  // 1 place, verrou pris\nHana : SELECT ... FOR UPDATE  // attend...\nOmar : INSERT + COMMIT        // 0 place\nHana : obtient le verrou      // 0 place\nHana : refus" : "Omar : lit 1 place libre\nHana : lit 1 place libre\nOmar : INSERT\nHana : INSERT", true) +
+    seats(['a','a','a','a','b'].concat(lock ? [] : ['x'])) + (lock ? '<span class="ok">5/5 : Hana reçoit « Il ne reste pas assez de places ».</span>' : '<span class="bad">6/5 : surbooking !</span>'); };
+  onSeg(el, draw); draw(1);
+},
+trigger(el) {
+  el.innerHTML = `<div class="row">${field('cap', 'capacity', '10')}${field('when', 'starts_at', ['dans le futur','dans le passé'])}${field('d', 'Destinations', ['1','0'])}</div><div class="live"></div>`;
+  onInput(el, v => { const err = !(+v.cap > 0) ? 'CHECK (capacity > 0)\nviolates check constraint "excursions_capacity_check"' : v.when === 'dans le passé' ? 'Trigger excursion_future_date\nThe excursion must start in the future.' : v.d === '0' ? 'Trigger excursion_needs_destination (au COMMIT)\nExcursion 14 must have at least one destination.' : '';
+    $('.live', el).innerHTML = err ? '<span class="bad">✗ PostgreSQL refuse</span>' + pre(err, true) : '<span class="ok">✓ INSERT accepté par PostgreSQL</span>'; });
+}
+};
+
+Object.assign(FUNCS.find(f => f.name === 'statsByCountry'), {play:[['d','Avec DISTINCT ?',['oui','non']]], run:v => P(['Espagne','Maroc','Portugal'].map(c => { const list = EXC.flatMap(e => { const n = e.dest.filter(d => byId(DEST, d).country === c).length; return Array(v.d === 'oui' ? Math.min(n, 1) : n).fill(e.price); });
+  return {country:c, nb_excursions:list.length, prix_moyen:(list.reduce((a, b) => a + b, 0) / list.length).toFixed(2)}; }))});
+
+/* ---------- Application ---------- */
+const FILES = {[H]:'Outils (helpers)', [V]:'Validation', 'database/connection.php':'Connexion', [C]:'CRUD', [A]:'Comptes', [Q]:'Requêtes métier'};
+const CATS = [...new Set(CONCEPTS.map(c => c.cat))];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('tmguide.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('tmguide.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+let done = new Set(store.get('done', []));
+const main = $('#main'), side = $('#side');
+const ALL = [...CONCEPTS.map(c => ({key:'c/' + c.id, label:c.title, c})), ...FUNCS.map(f => ({key:'f/' + f.name, label:f.name + '()', f}))];
+const sig = f => (SRC[f.name] || {}).sig || f.name + '(' + f.params.map(p => p[0]).join(', ') + ')';
+const note = (cls, t, body) => body ? `<div class="note ${cls}"><b class="t">${t}</b>${body}</div>` : '';
+const card = (t, body, cls='') => `<section class="card ${cls}">${t ? `<h2>${t}</h2>` : ''}${body}</section>`;
+const more = (t, body, open) => `<details class="more"${open ? ' open' : ''}><summary>${t}</summary>${body}</details>`;
+const fnLink = n => `<a class="tag" href="#f/${n}">${n}()</a>`;
+const route = () => decodeURIComponent(location.hash.slice(1)) || 'accueil';
+
+function setTheme(t) { document.documentElement.dataset.theme = t; store.set('theme', t); }
+setTheme(store.get('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('#themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+$('#menuBtn').onclick = e => { e.stopPropagation(); side.classList.toggle('open'); };
+
+function drawSide() {
+  const r = route(), open = $$('details', side).filter(d => d.open).map(d => d.dataset.g), first = !side.innerHTML, top = side.scrollTop;
+  const link = (key, label, fn) => `<a href="#${key}" class="${fn ? 'fn ' : ''}${r === key ? 'active ' : ''}${done.has(key) ? 'done ' : ''}"><span class="dot"></span>${esc(label)}</a>`;
+  const group = (g, items, def) => `<details data-g="${esc(g)}"${(first ? def : open.includes(g)) || items.includes('active') ? ' open' : ''}><summary>${esc(g)}</summary>${items}</details>`;
+  const pct = Math.round(done.size / ALL.length * 100);
+  side.innerHTML = `<div class="progress">Progression : ${done.size} / ${ALL.length}<div class="bar"><i style="width:${pct}%"></i></div></div>` +
+    `<a href="#accueil" class="${r === 'accueil' ? 'active' : ''}">🏠 Accueil</a><a href="#fonctions" class="${r === 'fonctions' ? 'active' : ''}">📚 Toutes les fonctions</a><a href="#natif" class="${r.startsWith('natif') ? 'active' : ''}">🧰 Fonctions natives</a><a href="#quiz" class="${r === 'quiz' ? 'active' : ''}">🎯 Quiz final</a>` +
+    CATS.map(c => group(c, CONCEPTS.filter(x => x.cat === c).map(x => link('c/' + x.id, x.title)).join(''), true)).join('') +
+    Object.entries(FILES).map(([file, g]) => group('ƒ ' + g, FUNCS.filter(f => f.file === file).map(f => link('f/' + f.name, f.name, true)).join(''), false)).join('');
+  side.scrollTop = top;
+}
+
+function home() {
+  const next = CONCEPTS.find(c => !done.has('c/' + c.id)) || CONCEPTS[0];
+  return `<div class="hero"><svg viewBox="0 0 400 200" fill="#fff"><path d="M0 200 110 70l60 60 90-120 140 190z"/></svg><div class="eyebrow">Guide interactif</div><h1>Comprendre le code de TripMate</h1><p>${CONCEPTS.length} concepts et ${FUNCS.length} fonctions expliqués.</p><a class="btn" href="#c/${next.id}">${done.size ? 'Continuer' : 'Commencer'} : ${esc(next.title)} →</a></div>
+  ${card('Sommaire', `<ol class="steps">${CONCEPTS.map(c => `<li class="${done.has('c/' + c.id) ? 'done' : ''}"><a href="#c/${c.id}">${esc(c.title)}</a></li>`).join('')}</ol>`)}
+  <div class="grid"><a class="tile" href="#fonctions"><b>📚 Fonctions du projet</b></a><a class="tile" href="#natif"><b>🧰 Fonctions natives</b></a><a class="tile" href="#quiz"><b>🎯 Quiz final</b></a></div>
+  <p><small><kbd>/</kbd> pour chercher · <a href="#" id="reset">Effacer la progression</a></small></p>`;
+}
+
+function quizHtml(q) { return `<div class="quiz"><p><b>${esc(q[0])}</b></p>${q[1].map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}<div class="fb" aria-live="polite"></div></div>`; }
+function bindQuiz(box, q, cb) {
+  $$('.opt', box).forEach(b => b.onclick = () => {
+    const ok = +b.dataset.i === q[2];
+    $$('.opt', box).forEach((x, i) => { x.disabled = true; if (i === q[2]) x.classList.add('good'); });
+    if (!ok) b.classList.add('wrong');
+    $('.fb', box).innerHTML = `<span class="${ok ? 'ok' : 'bad'}">${ok ? 'Exact.' : 'Raté.'}</span> ${esc(q[3])}`;
+    cb(ok);
+  });
+}
+function mark(key, on=true) { on ? done.add(key) : done.delete(key); store.set('done', [...done]); drawSide(); const b = $('#doneBtn'); if (b) b.textContent = done.has(key) ? '✓ Compris' : 'Marquer comme compris'; }
+function pager(key) {
+  const i = ALL.findIndex(a => a.key === key), p = ALL[i - 1], n = ALL[i + 1];
+  return `<div class="pager">${p ? `<a href="#${p.key}">← ${esc(p.label)}</a>` : '<span></span>'}<button class="btn ghost" id="doneBtn">${done.has(key) ? '✓ Compris' : 'Marquer comme compris'}</button>${n ? `<a href="#${n.key}">${esc(n.label)} →</a>` : '<span></span>'}</div>`;
+}
+
+const demoCard = () => card('À toi d’essayer', '<div id="demo"></div>', 'demo');
+
+function concept(c) {
+  return `<div class="eyebrow">${c.cat}</div><h1>${esc(c.title)}</h1><p class="lead">${c.simple}</p>` +
+    card('', `<p>${c.explain}</p>` + (c.code ? codebox(c.code, c.out) : '') + (c.code2 ? codebox(c.code2, c.out2) : '')) +
+    (c.demo ? demoCard() : '') +
+    note('pitfall', 'Piège :', c.pitfall) + note('', 'Exercice :', c.task) +
+    (c.quiz ? card('Quiz', quizHtml(c.quiz)) : '') +
+    `<div class="tags">${c.fns.map(fnLink).join('')}</div>` + pager('c/' + c.id);
+}
+
+function func(f) {
+  const s = SRC[f.name] || {src:'', use:[]}, rel = CONCEPTS.filter(c => c.fns.includes(f.name));
+  const calls = FUNCS.filter(g => g !== f && new RegExp('\\b' + g.name + '\\(').test(s.src));
+  const params = f.params.length ? `<ul class="params">${f.params.map(p => `<li><code>${esc(p[0])}</code> ${esc(p[1])}</li>`).join('')}</ul>` : '';
+  const ret = f.ret === 'Rien.' ? '' : `<p><b>Renvoie :</b> ${esc(f.ret)}</p>`;
+  const uses = `<div class="tbl"><table class="use">${s.use.map(u => `<tr><td><b>${esc(u[0])}</b><br><small>ligne ${u[2]}${u[1] > 1 ? ` · ${u[1]} appels` : ''}</small></td><td><code>${esc(u[3])}</code></td></tr>`).join('')}</table></div>`;
+  return `<div class="eyebrow">${f.file}</div><h1 class="sig">${esc(sig(f))}</h1><p class="lead">${esc(f.desc)}</p>` +
+    card('', params + ret + codebox(f.ex, f.out)) +
+    (f.demo || f.play ? demoCard() : '') +
+    more('Code source', codebox(s.src)) +
+    (s.use.length ? more(`Utilisée dans ${s.use.length} fichier${s.use.length > 1 ? 's' : ''}`, uses, s.use.length <= 2) : '') +
+    (calls.length ? `<p class="tags"><b>Appelle :</b> ${calls.map(g => fnLink(g.name)).join('')}</p>` : '') +
+    (rel.length ? `<p class="tags"><b>Concepts :</b> ${rel.map(c => `<a class="tag" href="#c/${c.id}">${esc(c.title)}</a>`).join('')}</p>` : '') + pager('f/' + f.name);
+}
+
+function funcList() {
+  return `<h1>Toutes les fonctions</h1><div class="row"><label>Filtrer<input type="text" id="ff" placeholder="ex. validate"></label></div>` +
+    Object.entries(FILES).map(([file, g]) => `<div class="grp"><h2>${g} <small style="color:var(--muted)">${file}</small></h2><div class="chips">${FUNCS.filter(f => f.file === file).map(f => `<a href="#f/${f.name}" title="${esc(f.desc)}" data-s="${norm(f.name + ' ' + f.desc)}" class="${done.has('f/' + f.name) ? 'done' : ''}">${f.name}</a>`).join('')}</div></div>`).join('');
+}
+
+function native(target) {
+  const groups = [...new Set(NATIVE.map(n => n[0]))];
+  return `<h1>Fonctions natives</h1><div class="row"><label>Filtrer<input type="text" id="nf" placeholder="ex. trim"></label></div>` +
+    seg(['Tout', ...groups]) + groups.map(g => `<div class="grp"><h2>${g}</h2><div class="tbl"><table>` +
+      NATIVE.filter(n => n[0] === g).map(n => `<tr class="native${n[1] === target ? ' hit' : ''}" data-g="${n[0]}" data-s="${norm(n.join(' '))}"><td><b>${esc(n[1])}</b><div>${esc(n[2])}</div></td><td><code>${esc(n[3])}</code><br><span class="res">→ ${esc(n[4])}</span></td></tr>`).join('') +
+      '</table></div></div>').join('');
+}
+
+function bigQuiz() {
+  const pool = CONCEPTS.filter(c => c.quiz).map(c => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map(p => p[1]).slice(0, 10), missed = [];
+  let i = 0, score = 0;
+  const draw = () => {
+    if (i === pool.length) {
+      main.innerHTML = `<h1>Résultat</h1>` + card('', `<div class="score">${score} / ${pool.length}</div>` + (missed.length ? `<p>À revoir :</p><ul>${missed.map(c => `<li><a href="#c/${c.id}">${esc(c.title)}</a></li>`).join('')}</ul>` : '') + '<button class="btn" id="again">Rejouer</button>');
+      $('#again').onclick = bigQuiz; return;
+    }
+    const c = pool[i];
+    main.innerHTML = `<div class="eyebrow">Question ${i + 1} sur ${pool.length}</div><h1>${esc(c.title)}</h1><div class="bar" style="margin-bottom:20px"><i style="width:${i / pool.length * 100}%"></i></div>` + card('', quizHtml(c.quiz) + '<button class="btn hidden" id="nq" style="margin-top:14px">Suivant →</button>');
+    bindQuiz($('.quiz'), c.quiz, ok => { if (ok) score++; else missed.push(c); $('#nq').classList.remove('hidden'); $('#nq').focus(); });
+    $('#nq').onclick = () => { i++; draw(); };
+  };
+  draw();
+}
+
+function render(scroll=true) {
+  const r = route(), [kind, id] = [r.split('/')[0], r.slice(r.indexOf('/') + 1)];
+  const c = kind === 'c' && CONCEPTS.find(x => x.id === id), f = kind === 'f' && FUNCS.find(x => x.name === id);
+  if (c) {
+    main.innerHTML = concept(c);
+    if (c.demo) DEMOS[c.demo]($('#demo'));
+    if (c.quiz) bindQuiz($('.quiz'), c.quiz, ok => ok && mark(r));
+  } else if (f) {
+    main.innerHTML = func(f);
+    const el = $('#demo');
+    if (f.demo) DEMOS[f.demo](el);
+    else if (f.play) { el.innerHTML = `<div class="row">${f.play.map(p => field(...p)).join('')}</div><div class="a" aria-live="polite"></div>`; onInput(el, v => $('.a', el).innerHTML = pre(f.run(v), true)); }
+  } else if (kind === 'fonctions') {
+    main.innerHTML = funcList();
+    $('#ff').oninput = e => { const q = norm(e.target.value); $$('.chips a').forEach(a => a.classList.toggle('hidden', !a.dataset.s.includes(q))); $$('.grp').forEach(g => g.classList.toggle('hidden', !$('a:not(.hidden)', g))); };
+  } else if (kind === 'natif') {
+    main.innerHTML = native(r.includes('/') ? id : ''); let g = 0; const groups = ['', ...new Set(NATIVE.map(n => n[0]))];
+    const filt = () => { const q = norm($('#nf').value); $$('.native').forEach(n => n.classList.toggle('hidden', (g && n.dataset.g !== groups[g]) || !n.dataset.s.includes(q))); $$('.grp').forEach(x => x.classList.toggle('hidden', !$('.native:not(.hidden)', x))); };
+    $('#nf').oninput = filt; onSeg(main, i => { g = i; filt(); });
+  } else if (kind === 'quiz') bigQuiz();
+  else {
+    main.innerHTML = home();
+    $('#reset').onclick = e => { e.preventDefault(); if (confirm('Effacer ta progression ?')) { done.clear(); store.set('done', []); render(false); } };
+  }
+  document.title = (c ? c.title : f ? f.name + '()' : 'Guide du code') + ' | TripMate';
+  if ($('#doneBtn')) $('#doneBtn').onclick = () => mark(r, !done.has(r));
+  drawSide();
+  if (scroll) {
+    main.classList.remove('fade'); void main.offsetWidth; main.classList.add('fade');
+    side.classList.remove('open');
+    const hit = $('.native.hit');
+    hit ? hit.scrollIntoView({block:'center', behavior:'instant'}) : window.scrollTo({top:0, behavior:'instant'});
+  }
+}
+
+/* Recherche */
+function norm(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+const INDEX = [
+  ...CONCEPTS.map(c => ({t:c.title, k:'Concept', h:'c/' + c.id, b:norm((c.simple + c.explain).replace(/<[^>]+>/g, ''))})),
+  ...FUNCS.map(f => ({t:f.name + '()', k:'Fonction', h:'f/' + f.name, b:norm(f.desc)})),
+  ...NATIVE.map(n => ({t:n[1], k:n[0], h:'natif/' + encodeURIComponent(n[1]), b:norm(n[2])}))
+];
+const q = $('#q'), res = $('#results');
+function search() {
+  const s = norm(q.value.trim());
+  if (!s) return res.classList.remove('open');
+  const hits = INDEX.map(x => { const t = norm(x.t); return [t.startsWith(s) ? 3 : t.includes(s) ? 2 : x.b.includes(s) ? 1 : 0, x]; }).filter(x => x[0]).sort((a, b) => b[0] - a[0]).slice(0, 10);
+  res.innerHTML = hits.length ? hits.map(([, x], i) => `<a href="#${x.h}" class="${i ? '' : 'sel'}"><span>${esc(x.t)}</span><small>${x.k}</small></a>`).join('') : '<p>Aucun résultat.</p>';
+  res.classList.add('open');
+}
+const closeSearch = () => { q.value = ''; res.classList.remove('open'); };
+q.oninput = search;
+q.onkeydown = e => {
+  const as = $$('a', res), i = as.findIndex(a => a.classList.contains('sel'));
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && as.length) { e.preventDefault(); as[i].classList.remove('sel'); const n = as[(i + (e.key === 'ArrowDown' ? 1 : -1) + as.length) % as.length]; n.classList.add('sel'); n.scrollIntoView({block:'nearest'}); }
+  if (e.key === 'Enter' && as[i]) { location.hash = as[i].getAttribute('href'); closeSearch(); q.blur(); }
+  if (e.key === 'Escape') { closeSearch(); q.blur(); }
+};
+res.onclick = closeSearch;
+document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); } });
+document.addEventListener('click', e => {
+  const cp = e.target.closest('.copy');
+  if (cp) {
+    const text = $('pre', cp.parentNode).textContent;
+    const ok = () => { cp.textContent = 'Copié !'; setTimeout(() => cp.textContent = 'Copier', 1200); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, () => cp.textContent = 'Ctrl+C');
+  }
+  if (!e.target.closest('.search')) res.classList.remove('open');
+  if (!e.target.closest('aside')) side.classList.remove('open');
+});
+addEventListener('hashchange', () => render());
+render();
+new ResizeObserver(() => document.documentElement.style.setProperty('--top', $('.top').offsetHeight + 'px')).observe($('.top'));
+</script>
+</body>
+</html>

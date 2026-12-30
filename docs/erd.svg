@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="920" viewBox="0 0 1480 920" role="img" aria-labelledby="title desc">
+  <title id="title">Modèle entité-association TripMate</title>
+  <desc id="desc">Utilisateur, excursion, destination, réservation et table associative excursion-destination, avec cardinalités.</desc>
+  <rect width="1480" height="920" fill="#f4f1ea"/>
+  <text x="40" y="48" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#12343b">TripMate — modèle entité-association</text>
+  <text x="40" y="76" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#526070">Une excursion a un seul organisateur, une ou plusieurs destinations, et zéro ou plusieurs réservations.</text>
+
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#1d2433">
+    <!-- UTILISATEUR -->
+    <g>
+      <rect x="40" y="120" width="280" height="248" rx="10" fill="#ffffff" stroke="#12343b" stroke-width="2"/>
+      <rect x="40" y="120" width="280" height="40" rx="10" fill="#12343b"/>
+      <rect x="40" y="148" width="280" height="12" fill="#12343b"/>
+      <text x="180" y="146" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700">UTILISATEUR</text>
+      <text x="56" y="188"><tspan font-weight="700">id</tspan>  PK</text>
+      <text x="56" y="214">nom_affiche</text>
+      <text x="56" y="240">email  UK</text>
+      <text x="56" y="266">mot_de_passe_hash</text>
+      <text x="56" y="292">role</text>
+      <text x="56" y="318">date_inscription</text>
+    </g>
+
+    <!-- EXCURSION -->
+    <g>
+      <rect x="560" y="110" width="320" height="328" rx="10" fill="#ffffff" stroke="#12343b" stroke-width="2"/>
+      <rect x="560" y="110" width="320" height="40" rx="10" fill="#12343b"/>
+      <rect x="560" y="138" width="320" height="12" fill="#12343b"/>
+      <text x="720" y="136" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700">EXCURSION</text>
+      <text x="576" y="178"><tspan font-weight="700">id</tspan>  PK</text>
+      <text x="576" y="204">titre</text>
+      <text x="576" y="230">description</text>
+      <text x="576" y="256">depart</text>
+      <text x="576" y="282">lieu_rendez_vous</text>
+      <text x="576" y="308">places</text>
+      <text x="576" y="334">prix</text>
+      <text x="576" y="360">difficulte</text>
+      <text x="576" y="386">organisateur_id  FK</text>
+    </g>
+
+    <!-- DESTINATION -->
+    <g>
+      <rect x="1160" y="140" width="280" height="196" rx="10" fill="#ffffff" stroke="#12343b" stroke-width="2"/>
+      <rect x="1160" y="140" width="280" height="40" rx="10" fill="#12343b"/>
+      <rect x="1160" y="168" width="280" height="12" fill="#12343b"/>
+      <text x="1300" y="166" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700">DESTINATION</text>
+      <text x="1176" y="208"><tspan font-weight="700">id</tspan>  PK</text>
+      <text x="1176" y="234">nom  UK</text>
+      <text x="1176" y="260">pays</text>
+      <text x="1176" y="286">description</text>
+    </g>
+
+    <!-- EXCURSION_DESTINATION -->
+    <g>
+      <rect x="900" y="500" width="360" height="132" rx="10" fill="#ffffff" stroke="#0f6e6b" stroke-width="2"/>
+      <rect x="900" y="500" width="360" height="40" rx="10" fill="#0f6e6b"/>
+      <rect x="900" y="528" width="360" height="12" fill="#0f6e6b"/>
+      <text x="1080" y="526" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700">EXCURSION_DESTINATION</text>
+      <text x="916" y="568">excursion_id  FK, PK</text>
+      <text x="916" y="594">destination_id  FK, PK</text>
+    </g>
+
+    <!-- RESERVATION -->
+    <g>
+      <rect x="560" y="680" width="320" height="196" rx="10" fill="#ffffff" stroke="#12343b" stroke-width="2"/>
+      <rect x="560" y="680" width="320" height="40" rx="10" fill="#12343b"/>
+      <rect x="560" y="708" width="320" height="12" fill="#12343b"/>
+      <text x="720" y="706" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700">RESERVATION</text>
+      <text x="576" y="748"><tspan font-weight="700">id</tspan>  PK</text>
+      <text x="576" y="774">membre_id  FK</text>
+      <text x="576" y="800">excursion_id  FK</text>
+      <text x="576" y="826">date_reservation</text>
+      <text x="576" y="852">participants · statut</text>
+    </g>
+  </g>
+
+  <!-- organise : utilisateur 1,1 — excursion 0,N -->
+  <line x1="320" y1="220" x2="560" y2="220" stroke="#0f6e6b" stroke-width="2"/>
+  <text x="440" y="208" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f6e6b">organise</text>
+  <text x="336" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#12343b">0,N</text>
+  <text x="520" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#12343b">1,1</text>
+
+  <!-- concerne : excursion 1,N — associative -->
+  <path d="M880 300 H940 V500" fill="none" stroke="#0f6e6b" stroke-width="2"/>
+  <text x="948" y="390" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f6e6b">concerne</text>
+  <text x="888" y="292" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#12343b">1,N</text>
+  <text x="948" y="492" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#12343b">1,1</text>
+
+  <!-- figure dans : associative — destination 0,N -->
+  <line x1="1180" y1="500" x2="1280" y2="336" stroke="#0f6e6b" stroke-width="2"/>
+  <text x="1210" y="430" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f6e6b">figure dans</text>
+  <text x="1168" y="488" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#12343b">1,1</text>
+  <text x="1288" y="360" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#12343b">0,N</text>
+
+  <!-- effectue : utilisateur 1,1 — reservation 0,N -->
+  <path d="M180 368 V780 H560" fill="none" stroke="#0f6e6b" stroke-width="2"/>
+  <text x="200" y="560" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f6e6b">effectue</text>
+  <text x="188" y="390" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#12343b">0,N</text>
+  <text x="500" y="770" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#12343b">1,1</text>
+
+  <!-- recoit : excursion 1,1 — reservation 0,N -->
+  <line x1="720" y1="438" x2="720" y2="680" stroke="#0f6e6b" stroke-width="2"/>
+  <text x="732" y="560" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f6e6b">reçoit</text>
+  <text x="728" y="460" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#12343b">0,N</text>
+  <text x="728" y="668" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#12343b">1,1</text>
+</svg>
